@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ein klickbarer INST104-Prototyp für Unternehmenskultur, Kompetenzaufbau und Recruiting.">
+  <title>Werkkompass · Werkstatt Nord</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt</a>
+  <header class="topbar">
+    <div class="shell header-inner">
+      <a class="brand" href="#unternehmen"><span class="brand-mark" aria-hidden="true">✦</span> Werkkompass</a>
+      <nav aria-label="Hauptnavigation">
+        <a href="#unternehmen" aria-current="page">Unternehmen</a>
+        <a href="#bewerbende">Bewerbende</a>
+      </nav>
+      <span class="demo-label"><span></span> Demo mit Beispieldaten</span>
+    </div>
+  </header>
+
+  <main id="main" class="shell" tabindex="-1">
+    <section id="unternehmen" data-view>
+      <div class="page-intro">
+        <div><p class="eyebrow">Unternehmensprofil</p><h1>Werkstatt Nord</h1><p class="subtitle">Handwerksbetrieb · 18 Mitarbeitende</p></div>
+        <a class="button outline" href="#bewerbende">Bewerbende ansehen</a>
+      </div>
+
+      <section class="philosophy" aria-labelledby="purpose-title">
+        <div class="philosophy-copy">
+          <p class="eyebrow">Unternehmensphilosophie</p>
+          <h2 id="purpose-title">Wir halten Dinge am Laufen und machen Reparaturen für Menschen planbar.</h2>
+          <p>Unser Zweck der Existenz (ZdE). Er beschreibt, warum es Werkstatt Nord gibt und welche Arbeit für unser Team Sinn stiftet.</p>
+        </div>
+        <div class="compass" aria-hidden="true"><span>✦</span></div>
+      </section>
+
+      <section class="content-section" aria-labelledby="values-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">So arbeiten wir zusammen</p><h2 id="values-title">Big Five for Life</h2></div>
+          <a class="text-link" href="https://www.dtv.de/buch/the-big-five-for-life">Buch bei dtv</a>
+        </div>
+        <p class="section-lead">Bei John Strelecky beschreiben die persönlichen Big Five, was Menschen in ihrem Leben verwirklichen möchten. Inspiriert davon macht Werkstatt Nord fünf Leitwerte sichtbar. Im Bewerbungsgespräch zeigen beide Seiten, wie ihre Vorstellung von guter Arbeit dazu passt.</p>
+        <div id="values" class="values-grid"></div>
+      </section>
+
+      <section class="content-section" aria-labelledby="analysis-title">
+        <div class="section-heading analysis-heading">
+          <div><p class="eyebrow">Prozesse und Digitalisierung</p><h2 id="analysis-title">Was die Betriebsdateien zeigen</h2></div>
+          <div class="segmented" aria-label="Zustand der Dateianalyse">
+            <button type="button" id="with-files" data-analysis="ready" aria-pressed="true">Mit Dateien</button>
+            <button type="button" id="without-files" data-analysis="empty" aria-pressed="false">Ohne Dateien</button>
+          </div>
+        </div>
+
+        <div id="analysis-ready">
+          <div class="analysis-note"><span class="status good">3 Beispieldateien</span><p>Simulierte Auswertung eines Prozesshandbuchs, einer Anfrageübersicht und einer Teamübersicht.</p></div>
+          <div id="findings" class="findings"></div>
+        </div>
+        <div id="analysis-empty" class="empty card" hidden>
+          <div class="empty-mark" aria-hidden="true">▤</div>
+          <h3>Hier fehlen noch Betriebsdateien</h3>
+          <p>Mit einer Prozessbeschreibung, einer Anfrageübersicht und einer Teamübersicht könnte der Betrieb eine erste Auswertung vorbereiten.</p>
+          <button type="button" class="button primary" id="load-files">Beispieldateien laden</button>
+        </div>
+      </section>
+
+      <section class="content-section" aria-labelledby="team-title">
+        <div class="section-heading"><div><p class="eyebrow">Kompetenzen im Betrieb</p><h2 id="team-title">Unser Team</h2></div></div>
+        <div class="team-grid">
+          <article class="card"><span class="avatar">JK</span><h3>Jana König</h3><p class="small muted">Kundenservice</p><p>Kennt typische Anfragen und erkennt fachlich falsche Antworten.</p></article>
+          <article class="card"><span class="avatar peach">BW</span><h3>Ben Weber</h3><p class="small muted">Disposition</p><p>Kennt interne Abläufe und übernimmt im Pilot die ersten Prüffälle.</p></article>
+          <article class="card"><span class="avatar sky">MF</span><h3>Mira Fischer</h3><p class="small muted">Verwaltung</p><p>Pflegt Antwortvorlagen und dokumentiert wiederkehrende Fehler.</p></article>
+        </div>
+        <aside class="callout"><div><p class="eyebrow">Offene Fähigkeit für den Pilot</p><h3>KI-Ausgaben systematisch prüfen</h3><p>Testfälle definieren, fehlerhafte Antworten erkennen und Ergebnisse dokumentieren.</p></div><a class="button primary" href="#bewerbende">Profile und Weiterbildung prüfen</a></aside>
+      </section>
+    </section>
+
+    <section id="bewerbende" data-view hidden>
+      <div class="page-intro">
+        <div><p class="eyebrow">Personalauswahl</p><h1>Bewerbende</h1><p class="subtitle">Wer ergänzt das Team für den Pilot „Kundenanfragen“?</p></div>
+        <button type="button" id="simulate-search" class="button outline">Profilsuche simulieren</button>
+      </div>
+      <p id="search-result" class="search-result" role="status" hidden>Demo-Suche abgeschlossen. Zwei fiktive Profile für den Pilot gefunden.</p>
+
+      <aside class="pilot-strip"><div><p class="eyebrow">Schlüsselkompetenz</p><h2>KI-Ausgaben systematisch prüfen</h2></div><a class="text-link" href="#unternehmen">Zum Unternehmensprofil</a></aside>
+
+      <section class="content-section" aria-labelledby="profile-title">
+        <div class="section-heading"><div><p class="eyebrow">Fiktive Bewerbungsprofile</p><h2 id="profile-title">Fähigkeiten und Kulturabgleich</h2></div></div>
+        <p class="section-lead">Der Culture Fit zeigt, zu wie vielen der fünf Leitwerte ein arbeitsbezogenes Beispiel vorliegt. Offene Punkte dienen als Fragen für das gegenseitige Kennenlernen.</p>
+        <div id="profiles" class="profile-grid"></div>
+      </section>
+
+      <section class="content-section card training" aria-labelledby="training-title">
+        <div><p class="eyebrow">Interner Kompetenzaufbau</p><h2 id="training-title">Ben Weber weiterbilden</h2><p>Ben kennt die Abläufe. Mit Jana kann er die Prüfung von KI-Ausgaben direkt am Pilot üben.</p></div>
+        <details><summary>Lernplan ansehen</summary><ol><li>Zwei Wochen Lernzeit mit Jana einplanen.</li><li>Zehn fiktive Kundenanfragen prüfen und Fehler dokumentieren.</li><li>Auswertung mit Jana durchgehen und nächste Prüffälle festlegen.</li></ol></details>
+      </section>
+    </section>
+  </main>
+
+  <footer class="shell footer"><span>Werkkompass · INST104 Designprototyp</span><span>Werkstatt Nord und alle Profile sind fiktiv.</span></footer>
+
+  <dialog id="invitation" aria-labelledby="invitation-title">
+    <div class="dialog-top"><h2 id="invitation-title">Einladung vorbereiten</h2><button type="button" class="close" id="close-invitation" aria-label="Einladung schließen">×</button></div>
+    <p class="muted">Vorschau für den simulierten Versand</p>
+    <label for="invitation-message">Nachricht</label>
+    <textarea id="invitation-message" rows="8"></textarea>
+    <div class="dialog-actions"><button class="button primary" id="send-invitation" type="button">Versand simulieren</button><p id="invitation-status" role="status"></p></div>
+  </dialog>
+</body>
+</html>
