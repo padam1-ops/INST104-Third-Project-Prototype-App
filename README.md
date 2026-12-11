@@ -2,28 +2,29 @@
 
 Klickbarer Website-Prototyp für INST104 – *Third Project: You Are A Designer*.
 
-Werkstatt Nord ist ein fiktiver Handwerksbetrieb. Die Demo verbindet die Unternehmensphilosophie mit der Frage, welche Fähigkeiten das Team für einen KI-Pilot braucht und wie sich diese Fähigkeiten durch Einstellung oder Weiterbildung aufbauen lassen.
+Werkstatt Nord ist ein fiktiver Handwerksbetrieb. Werkkompass verbindet die Unternehmensphilosophie mit der Frage, welche Fähigkeiten das Team für einen KI-Pilot braucht und wie sich diese Fähigkeiten durch Einstellung oder Weiterbildung aufbauen lassen.
 
 ## Lokal öffnen
 
-[index.html](index.html) direkt im Browser öffnen. HTML, CSS und JavaScript laufen ohne Installation, Build, Backend oder Zugangsdaten.
+[index.html](index.html) direkt im Browser öffnen. HTML, CSS und JavaScript laufen ohne Installation, Build, Backend oder Zugangsdaten. Über **DE ⇄ EN** wechselt die Oberfläche zwischen Deutsch und Englisch.
 
 ## Rundgang
 
-1. **Unternehmen** zeigt den Zweck der Existenz (ZdE), die fünf kulturellen Leitwerte und die vorhandenen Kompetenzen im Team.
-2. **Betriebsdateien** zeigt fünf fiktive Befunde mit Quelldatei und Digitalisierungsstand. Mit **Ohne Dateien** lässt sich der Leerzustand aufrufen. **Beispieldateien laden** stellt die vorbereiteten Befunde wieder her.
-3. **Bewerbende** zeigt eine simulierte Profilsuche, zwei fiktive Profile und eine interne Weiterbildungsoption. Pro Leitwert gibt es ein arbeitsbezogenes Beispiel oder einen offenen Gesprächspunkt.
-4. **Einladung vorbereiten** öffnet einen bearbeitbaren Entwurf und simuliert den Versand lokal.
+- **Startseite** gibt einen Überblick über den Betrieb, die vier Arbeitsbereiche und den laufenden Pilot.
+- **Unternehmen** zeigt den Zweck der Existenz (ZdE) und die fünf kulturellen Leitwerte.
+- **Prozesse** steht unter Unternehmen und zeigt fünf Befunde mit Quelldatei und Digitalisierungsstand. Über **Ohne Dateien** gelangt man zum Leerzustand.
+- **Bewerbende** zeigt zwei Profile mit einem Fähigkeiten-Fit und einem Culture Fit. Beide Werte lassen sich anhand der Kriterien nachvollziehen. Die Einladung lässt sich als lokaler Entwurf bearbeiten und speichern.
+- **Mitarbeitende** zeigt die Kompetenzen im Team und einen internen Weiterbildungsplan für den Pilot.
 
-Der beispielhafte **Culture Fit** entspricht dem Anteil der fünf Leitwerte, für die das Profil ein Beispiel liefert. Jedes Kriterium zählt gleich viel. Offene Punkte laden zum Nachfragen ein. Die Prozentzahl dient in der Demo als Gesprächseinstieg. Fachliche Eignung steht separat im Profil.
+Der **Fähigkeiten-Fit** ist der Anteil der vier fachlichen Kriterien, für die ein Profil einen konkreten Beleg liefert. Der **Culture Fit** verwendet entsprechend fünf arbeitsbezogene Leitwerte. Innerhalb eines Fits zählt jedes Kriterium gleich viel. Offene Punkte liefern Fragen für ein Gespräch oder eine Arbeitsprobe.
 
-Sämtliche Profile, Betriebsdateinamen, Befunde und Nachrichten sind vorgegeben oder aus den Beispieldaten zusammengesetzt. Analyse, Suche und Versand sind lokale Simulationen. Die Website speichert keine Eingaben und stellt keine Verbindung zu Recruiting-Plattformen her.
+Die Profile, Prozessbefunde und Dateinamen sind Beispieldaten. Analyse und Profilsuche laufen lokal mit vorgegebenen Daten. Der Browser speichert die Sprachauswahl und Einladungsentwürfe lokal, sofern lokaler Speicher verfügbar ist. Einladungen bleiben Entwürfe.
 
 ## Bezug zu John Strelecky
 
 In Streleckys Führungserzählung verbindet Thomas Derale den Zweck des Unternehmens mit der Frage, was Menschen persönlich verwirklichen möchten. Der persönliche **Zweck der Existenz** fragt nach dem Warum. Die persönlichen **Big Five for Life** stehen für fünf Dinge, die jemand im Leben tun, erleben oder erreichen möchte. Strelecky beschreibt das Konzept auch als beidseitige Gesprächsgrundlage im Recruiting.
 
-Werkstatt Nord überträgt diese Idee in fünf eigene betriebliche Leitwerte. Die Website vergleicht arbeitsbezogene Beispiele dafür, wie Bewerbende und Team zusammenarbeiten möchten. Leitwerte und Prozentdarstellung sind Gestaltungsentscheidungen des Prototyps. Die fünf Befunde aus Betriebsdateien behandeln operative Abläufe und Digitalisierungsbedarf.
+Werkstatt Nord überträgt die Idee in fünf eigene Leitwerte. Der Kulturabgleich vergleicht arbeitsbezogene Beispiele. Die Prozentwerte sind Gestaltungsentscheidungen des Prototyps.
 
 - [The Big Five for Life – dtv](https://www.dtv.de/buch/the-big-five-for-life)
 - [John Strelecky über Zweck und Big Five for Life](https://www.johnstrelecky.com/life-decisions/)
