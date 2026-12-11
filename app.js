@@ -37,10 +37,10 @@ function writeLocal(key, value) {
   }
 }
 
-let language = readLocal("werkkompass-language") === "en" ? "en" : "de";
+let language = readLocal("werkkompass-language") === "de" ? "de" : "en";
 const translate = (pair) => pair[language === "en" ? 1 : 0];
 const views = [...document.querySelectorAll("[data-view]")];
-const navLinks = [...document.querySelectorAll("nav a")];
+const navLinks = [...document.querySelectorAll(".sidebar nav a")];
 const languageButton = document.querySelector("#language");
 const invitation = document.querySelector("#invitation");
 const invitationStatus = document.querySelector("#invitation-status");
@@ -71,14 +71,17 @@ function renderCompany() {
 
 function updateView(moveFocus = false) {
   const route = window.location.hash.slice(1);
-  const activeId = route === "organisation" ? "mitarbeitende" : views.some((view) => view.id === route) ? route : "start";
-  if (route === "organisation") teamMode(true);
+  const peopleRoutes = { mitarbeitende: "overview", personalakten: "directory", organisation: "org" };
+  const peopleView = peopleRoutes[route];
+  const activeId = peopleView ? "mitarbeitende" : views.some((view) => view.id === route) ? route : "start";
+  if (peopleView) teamMode(peopleView);
   for (const view of views) view.hidden = view.id !== activeId;
   for (const link of navLinks) {
     link.title = link.lastElementChild.textContent;
     if (link.hash === "#" + activeId) {
       link.setAttribute("aria-current", "page");
-      document.querySelector("#breadcrumb").textContent = link.lastElementChild.textContent;
+      const subpage = peopleView && peopleView !== "overview" ? document.querySelector(".section-nav [aria-current]") : null;
+      document.querySelector("#breadcrumb").textContent = link.lastElementChild.textContent + (subpage ? " / " + subpage.textContent : "");
     } else {
       link.removeAttribute("aria-current");
     }
@@ -107,7 +110,7 @@ initializeCulture();
 initializeHiring();
 initializeOperations();
 renderLanguage();
-if (!cultureProfile) openCultureSetup(false);
+if (!workspaceProfile) openCultureSetup();
 
 function switchLanguage() {
   language = translate(["en", "de"]);
@@ -158,7 +161,7 @@ document.querySelector("#profiles").addEventListener("click", (event) => {
   const key = invitationKey(profile.id);
   const previousDraft = profile.id === "lea" ? readLocal(invitationKey(0)) : profile.id === "sam" ? readLocal(invitationKey(1)) : null;
   const greeting = translate(["Hallo ", "Hi "]) + profile.name.split(" ")[0] + ",";
-  const closing = translate(["Viele Grüße", "Best regards"]) + "\nWerkstatt Nord";
+  const closing = translate(["Viele Grüße", "Best regards"]) + "\n" + companyName();
   const role = openings.find((opening) => opening.id === profile.role);
   const inviteText = translate(["Wir würden dich gern zu einem Gespräch über die ausgeschriebene Stelle einladen: ", "We’d like to invite you to discuss the opening for "]) + translate(role.title) + ".";
   message.value = sessionDrafts.get(key) ?? readLocal(key) ?? previousDraft ?? [greeting, inviteText, closing].join("\n\n");

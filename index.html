@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Werkkompass – Unternehmenskultur, Prozesse, Recruiting und Team.">
-  <title>Werkkompass · Werkstatt Nord</title>
+  <meta name="description" content="TeamCompass – Unternehmenskultur, Prozesse, Recruiting und Team.">
+  <title>TeamCompass · Northline Works</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="culture.js"></script>
   <script defer src="hiring.js"></script>
@@ -14,14 +14,14 @@
 <body>
   <a class="skip-link" href="#main" data-en="Skip to content">Zum Inhalt</a>
   <aside class="sidebar">
-    <a class="brand" href="#start"><span class="brand-mark" aria-hidden="true">✦</span> Werkkompass</a>
-    <div class="workspace"><span class="workspace-icon" aria-hidden="true">WN</span><span><strong>Werkstatt Nord</strong><span data-en="Workspace">Arbeitsbereich</span></span></div>
+    <a class="brand" href="#start"><span class="brand-mark" aria-hidden="true">TC</span> TeamCompass</a>
+    <div class="workspace"><span id="workspace-initials" class="workspace-icon" aria-hidden="true">NW</span><span><strong data-company-name>Northline Works</strong><span data-en="Workspace">Arbeitsbereich</span></span></div>
     <nav aria-label="Hauptnavigation" data-en-label="Main navigation">
       <a href="#start" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span data-en="Home">Startseite</span></a>
       <a href="#unternehmen"><span class="nav-icon" aria-hidden="true">▦</span><span data-en="Company">Unternehmen</span></a>
       <a href="#prozesse" class="subnav"><span class="nav-icon" aria-hidden="true">↳</span><span data-en="Processes">Prozesse</span></a>
       <a href="#bewerbende"><span class="nav-icon" aria-hidden="true">◎</span><span data-en="Candidates">Bewerbende</span></a>
-      <a href="#mitarbeitende"><span class="nav-icon" aria-hidden="true">♧</span><span data-en="Employees">Mitarbeitende</span></a>
+      <a href="#mitarbeitende"><span class="nav-icon" aria-hidden="true">♧</span><span data-en="People">Mitarbeitende</span></a>
     </nav>
     <div class="sidebar-bottom">
       <span class="small muted" data-en="Language">Sprache</span>
@@ -30,11 +30,11 @@
   </aside>
 
   <div class="app">
-    <header class="appbar"><span>Werkstatt Nord</span><span aria-hidden="true">/</span><strong id="breadcrumb">Startseite</strong></header>
+    <header class="appbar"><span data-company-name>Northline Works</span><span aria-hidden="true">/</span><strong id="breadcrumb">Startseite</strong></header>
 
     <main id="main" class="shell" tabindex="-1">
       <section id="start" data-view aria-labelledby="home-title">
-        <div class="page-intro"><div><h1 id="home-title" data-en="Home">Startseite</h1><p class="subtitle" data-en="An overview of your work at Werkstatt Nord.">Dein Arbeitsbereich bei Werkstatt Nord im Überblick.</p></div></div>
+        <div class="page-intro"><div><h1 id="home-title" data-en="Home">Startseite</h1><p class="subtitle" id="home-company" data-company-name>Northline Works</p></div></div>
         <div id="dashboard-metrics" class="metrics-grid"></div>
         <section class="content-section" aria-labelledby="home-areas-title">
           <div class="section-heading"><h2 id="home-areas-title" data-en="Digitization by area">Digitalisierung nach Bereich</h2><a id="all-processes" class="text-link" href="#prozesse" data-en="All processes">Alle Prozesse</a></div>
@@ -45,16 +45,15 @@
 
       <section id="unternehmen" data-view hidden>
         <div class="page-intro">
-          <div><h1 data-en="Company">Unternehmen</h1><p class="subtitle" data-en="Werkstatt Nord · Repair business · 10 employees">Werkstatt Nord · Handwerksbetrieb · 10 Mitarbeitende</p></div>
+          <div><h1 data-en="Company">Unternehmen</h1><p class="subtitle" id="company-subtitle"></p></div>
           <button class="button outline" id="edit-culture" type="button" data-en="Edit purpose and values">Zweck und Leitwerte bearbeiten</button>
         </div>
         <section class="philosophy" aria-labelledby="purpose-title">
           <div class="philosophy-copy">
             <p class="eyebrow" data-en="Company philosophy">Unternehmensphilosophie</p>
             <h2 id="purpose-title" data-en="We keep things running and make repairs predictable for our customers.">Wir halten Dinge am Laufen und machen Reparaturen für Menschen planbar.</h2>
-            <p data-en="Our purpose for existing describes why Werkstatt Nord exists and what gives our work meaning.">Unser Zweck der Existenz beschreibt, warum es Werkstatt Nord gibt und welche Arbeit für unser Team Sinn stiftet.</p>
+            <p data-en="Why the company exists and what gives the team’s work meaning.">Warum es das Unternehmen gibt und was dem Team bei der Arbeit wichtig ist.</p>
           </div>
-          <div class="compass" aria-hidden="true"><span>✦</span></div>
         </section>
         <section class="content-section" aria-labelledby="values-title">
           <div class="section-heading">
@@ -84,7 +83,7 @@
           <div id="process-flow" class="process-flow" hidden></div>
           <p id="process-feedback" class="visually-hidden" role="status"></p>
         </section>
-        <details class="content-section card file-analysis">
+        <details class="content-section card file-analysis" data-sample-processes>
           <summary data-en="Findings from company files">Befunde aus Betriebsdateien</summary>
           <div class="section-heading analysis-heading">
             <h2 id="analysis-title" data-en="What the company files show">Was die Betriebsdateien zeigen</h2>
@@ -104,7 +103,7 @@
             <button type="button" class="button primary" id="load-files" data-en="Load sample files">Beispieldateien laden</button>
           </div>
         </details>
-        <aside class="callout"><div><p class="eyebrow" data-en="Skill to build for the pilot">Offene Fähigkeit für den Pilot</p><h3 data-en="Check AI outputs systematically">KI-Ausgaben systematisch prüfen</h3><p data-en="Define test cases, spot incorrect responses and document results.">Testfälle definieren, fehlerhafte Antworten erkennen und Ergebnisse dokumentieren.</p></div><a class="button primary" href="#bewerbende" data-en="Compare profiles">Profile vergleichen</a></aside>
+        <aside class="callout" data-sample-processes><div><p class="eyebrow" data-en="Skill to build for the pilot">Offene Fähigkeit für den Pilot</p><h3 data-en="Check AI outputs systematically">KI-Ausgaben systematisch prüfen</h3><p data-en="Define test cases, spot incorrect responses and document results.">Testfälle definieren, fehlerhafte Antworten erkennen und Ergebnisse dokumentieren.</p></div><a class="button primary" href="#bewerbende" data-en="Compare profiles">Profile vergleichen</a></aside>
       </section>
 
       <section id="bewerbende" data-view hidden>
@@ -138,13 +137,14 @@
       </section>
 
       <section id="mitarbeitende" data-view hidden>
-        <div class="page-intro"><div><h1 data-en="Employees">Mitarbeitende</h1><p id="team-count" class="subtitle"></p></div></div>
-        <div id="people-summary" class="content-section people-summary"></div>
-        <div class="segmented team-switch" role="group" aria-label="Teamansicht" data-en-label="Team view">
-          <button id="team-directory" type="button" aria-pressed="true" data-en="Personnel files">Personalakten</button>
-          <button id="team-org" type="button" aria-pressed="false" data-en="Organization">Organisation</button>
-        </div>
-        <div id="employee-list" class="directory"></div>
+        <div class="page-intro"><div><h1 data-en="People">Mitarbeitende</h1><p id="team-count" class="subtitle"></p></div></div>
+        <nav class="section-nav" aria-label="Personalbereiche" data-en-label="People sections">
+          <a href="#mitarbeitende" id="team-overview" aria-current="page" data-en="Overview">Übersicht</a>
+          <a href="#personalakten" id="team-directory" data-en="Personnel files">Personalakten</a>
+          <a href="#organisation" id="team-org" data-en="Organization chart">Organigramm</a>
+        </nav>
+        <div id="people-summary" class="people-summary"></div>
+        <div id="employee-list" class="directory" hidden></div>
         <div id="org-chart" class="org-chart" hidden></div>
       </section>
     </main>
@@ -152,24 +152,41 @@
 
   <dialog id="culture-setup" class="setup-dialog" aria-labelledby="setup-title">
     <div class="dialog-top">
-      <div><p class="eyebrow" data-en="Company profile">Unternehmensprofil</p><h2 id="setup-title" data-en="Set up your Big Five for Life">Big Five for Life einrichten</h2></div>
-      <div class="dialog-actions"><button type="button" class="button outline" id="skip-setup" data-en="Skip setup">Überspringen</button>
-      <button class="language-button setup-language" id="setup-language" type="button" aria-label="Auf Englisch wechseln">DE ⇄ EN</button></div>
+      <div><p class="eyebrow" id="setup-caption"></p><h2 id="setup-title"></h2></div>
+      <div class="setup-header-actions">
+        <button type="button" class="button outline" id="skip-setup" data-en="Use sample data for this step">Beispieldaten für diesen Schritt</button>
+        <button class="language-button setup-language" id="setup-language" type="button" aria-label="Switch to German">EN ⇄ DE</button>
+      </div>
     </div>
-    <p class="muted" data-en="Enter your purpose and five values. Choose matching themes to compare them with candidates’ own values.">Gib deinen Unternehmenszweck und fünf Leitwerte ein. Wähle passende Themen, um sie mit den eigenen Werten der Bewerbenden zu vergleichen.</p>
+    <ol id="setup-progress" class="setup-progress"></ol>
+    <p class="muted" id="setup-intro"></p>
     <div id="skip-confirmation" class="setup-notice" hidden>
-      <p role="alert" data-en="If you skip setup, Werkstatt Nord’s example purpose and values will be used. You can edit them later under Company.">Wenn du überspringst, verwendet Werkkompass die Beispieldaten von Werkstatt Nord. Unter Unternehmen kannst du Zweck und Leitwerte später bearbeiten.</p>
+      <p role="alert" id="skip-message"></p>
       <div class="dialog-actions">
         <button class="button primary" id="use-sample-values" type="button" data-en="Continue with sample data">Mit Beispieldaten fortfahren</button>
-        <button class="button outline" id="continue-setup" type="button" data-en="Go back to setup">Zurück zur Eingabe</button>
+        <button class="button outline" id="continue-setup" type="button" data-en="Back to entry">Zurück zur Eingabe</button>
       </div>
     </div>
     <form id="culture-form">
-      <label class="setup-purpose"><span data-en="Company purpose">Unternehmenszweck</span><input id="setup-purpose" type="text" maxlength="155" required></label>
-      <div id="setup-values" class="setup-values"></div>
+      <fieldset id="setup-company-step" class="setup-step">
+        <label><span data-en="Company name">Unternehmensname</span><input id="setup-company-name" type="text" maxlength="55" required></label>
+      </fieldset>
+      <fieldset id="setup-culture-step" class="setup-step" hidden disabled>
+        <label class="setup-purpose" id="setup-purpose-label"><span data-en="Company purpose">Unternehmenszweck</span><input id="setup-purpose" type="text" maxlength="155" required></label>
+        <div id="setup-values" class="setup-values"></div>
+      </fieldset>
+      <fieldset id="setup-process-step" class="setup-step" hidden disabled>
+        <div id="setup-processes" class="setup-values"></div>
+        <button type="button" class="button outline" id="add-process" data-en="Add another process">Weiteren Prozess hinzufügen</button>
+      </fieldset>
+      <fieldset id="setup-people-step" class="setup-step" hidden disabled>
+        <div id="setup-people" class="setup-values"></div>
+        <button type="button" class="button outline" id="add-employee" data-en="Add another employee">Weitere Person hinzufügen</button>
+      </fieldset>
       <p id="setup-error" class="record-status" role="status"></p>
       <div class="dialog-actions">
-        <button type="submit" class="button primary" data-en="Save purpose and values">Zweck und Leitwerte speichern</button>
+        <button type="submit" class="button primary" id="submit-setup"></button>
+        <button type="button" class="button outline" id="previous-setup" data-en="Previous step">Vorheriger Schritt</button>
         <button type="button" class="button outline" id="cancel-setup" data-en="Cancel" hidden>Abbrechen</button>
       </div>
     </form>

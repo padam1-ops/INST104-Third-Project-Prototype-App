@@ -69,14 +69,14 @@ function initializeHiring() {
   get("internal-development").addEventListener("click", (event) => {
     const button = event.target.closest("[data-employee]");
     if (!button) return;
-    openEmployee(employees.find((employee) => employee.id === button.dataset.employee), button);
+    openEmployee(workspaceEmployees().find((employee) => employee.id === button.dataset.employee), button);
     setRecordPanel(true);
   });
   get("assignment-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const form = event.currentTarget;
     const fields = new FormData(form);
-    const employee = employees.find((person) => person.id === fields.get("employee"));
+    const employee = workspaceEmployees().find((person) => person.id === fields.get("employee"));
     if (!employee) return;
     if (!addLearningActivity(employee, fields, get("assignment-status"))) {
       form.elements.topic.focus();
@@ -111,17 +111,25 @@ function renderProfiles() {
     const digitalScore = profile.skills.slice(3).filter(Boolean).length;
     const score = Math.round((roleScore + digitalScore) / profile.skills.length * 100);
     const missesEssential = profile.skills.slice(0, 2).includes(0);
-    const compared = matching.map((entry) => ({ entry, preference: profile.own.find(([theme]) => theme === entry.theme) }));
-    const alignment = compared.length ? mean(compared.map(({ preference }) => 50 * preference[1])) + " %" : "–";
-    const comparisonRows = compared.map(({ entry, preference }) => `<li><strong>${escapeText(cultureText(entry.title))}</strong>
+    const compared = matching.map((entry) => ({
+      entry,
+      preference: profile.own.find(([theme, , de, en]) => entry.customTheme
+        ? [de, en, ...themeLabels[theme]].some((label) => normalizeTheme(label) === normalizeTheme(entry.customTheme))
+        : theme === entry.theme),
+    }));
+    const scored = compared.filter(({ preference }) => preference);
+    const alignment = scored.length ? mean(scored.map(({ preference }) => 50 * preference[1])) + " %" : "–";
+    const comparisonRows = compared.map(({ entry, preference }) => preference ? `<li><strong>${escapeText(cultureText(entry.title))}</strong>
       <span class="status ${["attention", "caution", "good"][preference[1]]}">${translate(alignmentLabels[preference[1]])}</span>
-      <p>${translate(["Eigener Wert", "Candidate value"])}: ${translate(preference.slice(2))}</p></li>`).join("");
+      <p>${translate(["Eigener Wert", "Candidate value"])}: ${translate(preference.slice(2))}</p></li>` : `<li><strong>${escapeText(cultureText(entry.title))}</strong>
+      <span class="status neutral">${translate(["Kein passender Profilwert", "No corresponding profile value"])}</span>
+      <p>${escapeText(entry.customTheme)}</p></li>`).join("");
     const own = profile.own.map((preference) => `<li>${translate(preference.slice(2))}</li>`).join("");
     return `<article class="card profile">
       <div class="profile-heading"><span class="avatar" aria-hidden="true">${profile.initials}</span><div><h3>${profile.name}</h3><p class="small muted">${translate(profile.title)}</p></div></div>
       <div class="fit-grid">
         <div class="score"><span>${translate(["Fähigkeiten-Fit", "Skills fit"])}</span><strong>${score} %</strong><span>${translate(["Stelle", "Role"])} ${roleScore}/3 · ${translate(["Digital", "Digital"])} ${digitalScore}/3</span></div>
-        <div class="score culture-score"><span>${translate(["Werteübereinstimmung", "Values alignment"])}</span><strong>${alignment}</strong><span>${compared.length}/5 ${translate(["Leitwerte verglichen", "values compared"])}</span></div>
+        <div class="score culture-score"><span>${translate(["Werteübereinstimmung", "Values alignment"])}</span><strong>${alignment}</strong><span>${scored.length}/5 ${translate(["Leitwerte verglichen", "values compared"])}</span></div>
       </div>
       <span class="status ${missesEssential ? "attention" : "good"}">${missesEssential ? translate(["Grundvoraussetzung offen", "Essential requirement missing"]) : translate(["Grundvoraussetzungen erfüllt", "Essentials met"])}</span>
       <details class="comparison" data-comparison="${index}-skills" ${expanded.has(index + "-skills") ? "open" : ""}><summary>${translate(["Fähigkeiten im Vergleich", "Compare skills"])}</summary>
@@ -141,11 +149,11 @@ function renderInternalDevelopment() {
   const field = get("assignment-employee");
   const selected = field.value;
   field.innerHTML = `<option value="">${translate(["Person wählen", "Choose an employee"])}</option>` +
-    employees.map((employee) => `<option value="${employee.id}">${employee.name}</option>`).join("");
+    workspaceEmployees().map((employee) => `<option value="${employee.id}">${escapeText(employee.name)}</option>`).join("");
   field.value = selected;
-  get("internal-development").innerHTML = employees.filter((employee) => employeeRecord(employee).plans.length).map((employee) => {
+  get("internal-development").innerHTML = workspaceEmployees().filter((employee) => employeeRecord(employee).plans.length).map((employee) => {
     const plans = employeeRecord(employee).plans.filter((plan) => !plan.completed).sort((a, b) => a.date.localeCompare(b.date));
-    return `<article class="card"><h3>${employee.name}</h3><p class="small muted">${translate(employee.role)}</p>
+    return `<article class="card"><h3>${escapeText(employee.name)}</h3><p class="small muted">${escapeText(cultureText(employee.role))}</p>
       <ul>${plans.slice(0, 2).map((plan) => `<li>${escapeText(cultureText(plan.topic))}<span class="small muted">${displayDate(plan.date)}</span></li>`).join("")}</ul>
       <button class="button outline" type="button" data-employee="${employee.id}">${translate(["Lernplan öffnen", "Open learning plan"])}</button>
     </article>`;

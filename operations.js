@@ -7,7 +7,7 @@ const areas = [
   { id: "people", name: ["Personal & Entwicklung", "People & development"], lead: "elena" },
 ];
 
-const employees = [
+const sampleEmployees = [
   { id: "mara", name: "Mara Hoffmann", area: "management", role: ["Geschäftsführerin", "Managing director"], born: "1981-08-13", digital: 75, ai: 50, culture: [0, 1, 2, 4] },
   { id: "jana", name: "Jana König", area: "service", role: ["Teamleitung Kundenservice", "Customer service lead"], born: "1987-04-19", digital: 75, ai: 50, culture: [0, 1, 2, 3, 4] },
   { id: "noah", name: "Noah Yilmaz", area: "service", role: ["Kundenberater", "Customer adviser"], born: "1998-10-02", digital: 75, ai: 75, culture: [0, 1, 3, 4] },
@@ -100,6 +100,22 @@ function loadOperations() {
   }
 }
 
+function workspaceEmployees() {
+  if (!workspaceProfile?.people) return sampleEmployees;
+  return workspaceProfile.people.map((person) => ({
+    ...person, digital: null, ai: null, culture: [],
+  }));
+}
+
+function areaLeader(area, people = workspaceEmployees()) {
+  return people.find((employee) => employee.id === area.lead)
+    ?? people.find((employee) => employee.area === area.id);
+}
+
+function percentLabel(value) {
+  return Number.isFinite(value) ? value + " %" : "–";
+}
+
 function employeeRecord(employee) {
   return { plans: initialPlans[employee.id] ?? [], ...employee, ...personalData[employee.id] };
 }
@@ -112,11 +128,12 @@ function saveEmployee(changes, employee = activeEmployee) {
 
 function processScore(entries) {
   const eligible = entries.filter((entry) => !processStates[entry.status].exclude);
-  return eligible.length ? mean(eligible.map((entry) => 50 * entry.stage)) : 0;
+  return mean(eligible.map((entry) => 50 * entry.stage));
 }
 
 function mean(items) {
-  return Math.round(items.reduce((total, item) => total + item, 0) / items.length);
+  const numbers = items.filter(Number.isFinite);
+  return Math.round(numbers.reduce((total, item) => total + item, 0) / numbers.length);
 }
 
 function asDate(date) {
@@ -149,14 +166,14 @@ function metric(title, value, detail, link) {
 }
 
 function renderDashboard() {
-  const records = employees.map(employeeRecord);
+  const records = workspaceEmployees().map(employeeRecord);
   const entries = allProcessEntries();
   const aiCount = entries.filter((entry) => entry.ai > 0).length;
   const digitalScore = processScore(entries);
   const exceptions = entries.filter((entry) => processStates[entry.status].exclude).length;
   const matched = matchingCompanyValues();
   const cultureScore = matched.length
-    ? mean(records.map((record) => 100 * matched.filter((entry) => record.culture.includes(entry.theme)).length / matched.length))
+    ? mean(records.map((record) => 100 * matched.filter((entry) => record.culture.includes(themeKey(entry))).length / matched.length))
     : NaN;
   const method = [`${entries.length - exceptions}/${entries.length} Abläufe bewertet · ${exceptions} bewusst ausgenommen`, `${entries.length - exceptions}/${entries.length} processes scored · ${exceptions} intentionally excluded`];
 
@@ -165,22 +182,23 @@ function renderDashboard() {
     { href: "#prozesse", label: ["Prozesse ansehen", "View processes"] },
   ) + metric(
     ["Digitalkompetenz im Team", "Team digital skills"], mean(records.map((record) => record.digital)),
-    [`Selbsteinschätzung · KI: ${mean(records.map((record) => record.ai))} %`, `Self-assessment · AI: ${mean(records.map((record) => record.ai))} %`],
-    { href: "#mitarbeitende", label: ["Personalakten ansehen", "View personnel files"] },
+    [`Selbsteinschätzung · KI: ${percentLabel(mean(records.map((record) => record.ai)))}`, `Self-assessment · AI: ${percentLabel(mean(records.map((record) => record.ai)))}`],
+    { href: "#personalakten", label: ["Personalakten ansehen", "View personnel files"] },
   ) + metric(
     ["Kultur-Fit im Team", "Team culture fit"], cultureScore,
     [`Selbsteinschätzung · ${matched.length}/5 zugeordnete Leitwerte`, `Self-assessment · ${matched.length}/5 mapped values`],
     { href: "#organisation", label: ["Team ansehen", "View team"] },
   );
 
-  get("dashboard-areas").innerHTML = areas.map((area) => {
+  const processAreas = areas.filter((area) => entries.some((entry) => entry.area === area));
+  get("dashboard-areas").innerHTML = processAreas.map((area) => {
     const score = processScore(entries.filter((entry) => entry.area === area));
-    return `<a class="card area-card" data-area="${area.id}" href="#prozesse"><span>${translate(area.name)}</span><strong>${score} %</strong>${meter(score)}</a>`;
+    return `<a class="card area-card" data-area="${area.id}" href="#prozesse"><span>${translate(area.name)}</span><strong>${percentLabel(score)}</strong>${Number.isFinite(score) ? meter(score) : ""}</a>`;
   }).join("");
 
   get("process-overview").innerHTML =
     metric(["Digitalisierung der Prozesse", "Process digitization"], digitalScore, method) +
-    `<article class="card metric"><h3>${translate(["Erfasste Prozesse", "Processes mapped"])}</h3><strong class="metric-value">${entries.length}</strong><p class="small muted">${areas.length} ${translate(["Unternehmensbereiche", "company areas"])}</p></article>
+    `<article class="card metric"><h3>${translate(["Erfasste Prozesse", "Processes mapped"])}</h3><strong class="metric-value">${entries.length}</strong><p class="small muted">${processAreas.length} ${translate(["Unternehmensbereiche", "company areas"])}</p></article>
     <article class="card metric"><h3>${translate(["Prozesse mit KI", "Processes using AI"])}</h3><strong class="metric-value">${aiCount}</strong><p class="small muted">${translate(["Pilot oder im Einsatz", "In pilot or active use"])}</p></article>`;
   renderDashboardFocus(entries);
 }
@@ -193,18 +211,18 @@ function renderProcessMap(announce = false) {
   map.innerHTML = areas.map((area) => {
     const inArea = visible.filter((entry) => entry.area === area);
     if (!inArea.length) return "";
-    const owner = employees.find((employee) => employee.id === area.lead);
+    const owner = areaLeader(area);
     return `<section class="card process-group">
-      <div class="group-heading"><h3>${translate(area.name)}</h3><strong>${processScore(entries.filter((entry) => entry.area === area))} %</strong></div>
+      <div class="group-heading"><h3>${translate(area.name)}</h3><strong>${percentLabel(processScore(entries.filter((entry) => entry.area === area)))}</strong></div>
       <div class="process-rows">
         ${inArea.map((entry) => `
           <details class="finding process-row" data-process="${entry.key}" ${openRows.has(entry.key) ? "open" : ""}>
-            <summary><span>${translate(entry.name)}</span>${processBadge(entry)}</summary>
+            <summary><span>${escapeText(cultureText(entry.name))}</span>${processBadge(entry)}</summary>
             <div class="finding-detail">
-              <p>${translate(entry.reason ?? entry.description ?? defaultProcessNotes[entry.stage])}</p>
+              <p>${escapeText(cultureText(entry.reason ?? entry.description ?? defaultProcessNotes[entry.stage]))}</p>
               ${processStates[entry.status].exclude ? "" : `<p class="small"><strong>${translate(["Nächster Schritt", "Next step"])}:</strong> ${translate(entry.next ?? defaultProcessActions[entry.stage])}</p>`}
-              <p class="small muted">${translate(["Verantwortlich", "Owner"])}: ${owner.name}</p>
-              ${entry.people ? `<p class="small"><strong>${translate(["Arbeitet daran", "Working on this"])}:</strong> ${teamLabels(entry.people)}</p>` : ""}
+              <p class="small muted">${translate(["Verantwortlich", "Owner"])}: ${escapeText(owner?.name ?? translate(["Offen", "Unassigned"]))}</p>
+              ${entry.people ? `<p class="small"><strong>${translate(["Arbeitet daran", "Working on this"])}:</strong> ${escapeText(teamLabels(entry.people))}</p>` : ""}
               <span class="status ${entry.ai ? "info" : "neutral"}">${translate(aiLabels[entry.ai])}</span>
             </div>
           </details>`).join("")}
@@ -216,34 +234,37 @@ function renderProcessMap(announce = false) {
 
 function employeeButton(employee, showExpertise) {
   const record = employeeRecord(employee);
-  const initials = employee.name.split(" ").map((part) => part[0]).join("");
+  const initials = employee.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   return `<button type="button" class="person-button" data-employee="${employee.id}">
-    <span class="avatar" aria-hidden="true">${initials}</span>
-    <span class="person-name"><strong>${employee.name}</strong><span class="small muted">${translate(employee.role)}</span></span>
-    ${showExpertise ? `<span class="person-score"><strong>${record.digital} %</strong><span class="small muted">${translate(["Digital", "Digital"])}</span></span>` : ""}
+    <span class="avatar" aria-hidden="true">${escapeText(initials)}</span>
+    <span class="person-name"><strong>${escapeText(employee.name)}</strong><span class="small muted">${escapeText(cultureText(employee.role))}</span></span>
+    ${showExpertise ? `<span class="person-score"><strong>${percentLabel(record.digital)}</strong><span class="small muted">${translate(["Digital", "Digital"])}</span></span>` : ""}
     <span class="person-arrow" aria-hidden="true">›</span>
   </button>`;
 }
 
 function renderTeam() {
-  get("team-count").textContent = translate([`${employees.length} Mitarbeitende · ${areas.length} Bereiche`, `${employees.length} employees · ${areas.length} areas`]);
-  get("employee-list").innerHTML = employees.map((employee) => employeeButton(employee, true)).join("");
-  const management = areas.find((area) => area.id === "management");
-  const executive = employees.find((employee) => employee.id === management.lead);
+  const people = workspaceEmployees();
+  const organization = areas.filter((area) => people.some((employee) => employee.area === area.id));
+  get("team-count").textContent = translate([`${people.length} Mitarbeitende · ${organization.length} Bereiche`, `${people.length} employees · ${organization.length} departments`]);
+  get("employee-list").innerHTML = people.map((employee) => employeeButton(employee, true)).join("");
+  const renderGroup = (area, style) => {
+    const lead = areaLeader(area, people);
+    const members = people.filter((employee) => employee.area === area.id && employee.id !== lead.id);
+    return `<section class="card ${style}"><h3>${translate(area.name)}</h3>${employeeButton(lead, false)}${members.map((employee) => employeeButton(employee, false)).join("")}</section>`;
+  };
+  const management = organization.find((area) => area.id === "management");
   get("org-chart").innerHTML = `
-    <div class="card org-root"><h3>${translate(management.name)}</h3>${employeeButton(executive, false)}</div>
-    <div class="org-groups">${areas.filter((area) => area.id !== management.id).map((area) => {
-      const lead = employees.find((employee) => employee.id === area.lead);
-      const members = employees.filter((employee) => employee.area === area.id && employee.id !== area.lead);
-      return `<section class="card org-group"><h3>${translate(area.name)}</h3>${employeeButton(lead, false)}${members.map((employee) => employeeButton(employee, false)).join("")}</section>`;
-    }).join("")}</div>`;
+    ${management ? renderGroup(management, "org-root") : ""}
+    <div class="org-groups ${management ? "" : "without-root"}">${organization.filter((area) => area !== management).map((area) => renderGroup(area, "org-group")).join("")}</div>`;
 }
 
 function renderOperations() {
   renderDashboard();
   const select = get("process-area");
+  const listedAreas = areas.filter((area) => allProcessEntries().some((entry) => entry.area === area));
   select.innerHTML = `<option value="">${translate(["Alle Bereiche", "All areas"])}</option>` +
-    areas.map((area) => `<option value="${area.id}">${translate(area.name)}</option>`).join("");
+    listedAreas.map((area) => `<option value="${area.id}">${translate(area.name)}</option>`).join("");
   select.value = selectedArea;
   const statuses = get("process-status");
   statuses.innerHTML = `<option value="">${translate(["Alle Status", "All statuses"])}</option>` +
@@ -254,6 +275,7 @@ function renderOperations() {
   renderTeam();
   renderPeopleSummary();
   renderInternalDevelopment();
+  for (const item of document.querySelectorAll("[data-sample-processes]")) item.hidden = Boolean(workspaceProfile?.processes);
 }
 
 function setRecordPanel(development) {
@@ -266,10 +288,10 @@ function setRecordPanel(development) {
 function renderEmployeeFacts(record) {
   const exit = record.exit ? displayDate(record.exit) : translate(["Offen", "Open"]);
   get("employee-facts").innerHTML = `
-    <div><span>${translate(["Alter", "Age"])}</span><strong>${age(record.born)}</strong></div>
+    <div><span>${translate(["Alter", "Age"])}</span><strong>${record.born ? age(record.born) : "–"}</strong></div>
     <div><span>${translate(["Voraussichtlicher Austritt", "Expected departure"])}</span><strong>${exit}</strong></div>
-    <div><span>${translate(["Digitalkompetenz", "Digital skills"])}</span><strong>${record.digital} %</strong></div>
-    <div><span>${translate(["KI-Kompetenz", "AI skills"])}</span><strong>${record.ai} %</strong></div>`;
+    <div><span>${translate(["Digitalkompetenz", "Digital skills"])}</span><strong>${percentLabel(record.digital)}</strong></div>
+    <div><span>${translate(["KI-Kompetenz", "AI skills"])}</span><strong>${percentLabel(record.ai)}</strong></div>`;
 }
 
 function renderPlans(plans) {
@@ -339,12 +361,12 @@ function openEmployee(employee, trigger = document.activeElement) {
   const record = employeeRecord(employee);
   const area = areas.find((entry) => entry.id === employee.area);
   get("employee-title").textContent = employee.name;
-  get("employee-subtitle").textContent = translate(employee.role) + " · " + translate(area.name);
+  get("employee-subtitle").textContent = cultureText(employee.role) + " · " + translate(area.name);
   renderEmployeeFacts(record);
   renderCapabilities(record);
   const matched = matchingCompanyValues();
   get("culture-checks").innerHTML = matched.map((entry) =>
-    `<label><input type="checkbox" value="${entry.theme}" ${record.culture.includes(entry.theme) ? "checked" : ""}> ${escapeText(cultureText(entry.title))}</label>`
+    `<label><input type="checkbox" value="${escapeText(themeKey(entry))}" ${record.culture.includes(themeKey(entry)) ? "checked" : ""}> ${escapeText(cultureText(entry.title))}</label>`
   ).join("") || `<p class="small muted">${translate(["Vergleichsthemen unter Unternehmen zuordnen.", "Map comparison themes under Company."])}</p>`;
   get("exit-date").value = record.exit ?? "";
   get("development-form").reset();
@@ -394,13 +416,8 @@ function initializeOperations() {
 
   get("mitarbeitende").addEventListener("click", (event) => {
     const button = event.target.closest("[data-employee]");
-    if (button) openEmployee(employees.find((employee) => employee.id === button.dataset.employee), button);
+    if (button) openEmployee(workspaceEmployees().find((employee) => employee.id === button.dataset.employee), button);
   });
-  get("team-directory").addEventListener("click", () => {
-    teamMode(false);
-    if (location.hash === "#organisation") history.replaceState(null, "", "#mitarbeitende");
-  });
-  get("team-org").addEventListener("click", () => teamMode(true));
   get("close-employee").addEventListener("click", () => get("employee-dialog").close());
   get("employee-dialog").addEventListener("close", () => {
     if (personnelTrigger?.isConnected) {
@@ -420,13 +437,13 @@ function initializeOperations() {
     const capabilities = Object.fromEntries(capabilityGroups.map((group) => [
       group.key, group.criteria.map((_, index) => event.currentTarget.elements.namedItem(group.key + "-" + index).value === "yes"),
     ]));
-    const matched = new Set(matchingCompanyValues().map((entry) => entry.theme));
+    const matched = new Set(matchingCompanyValues().map(themeKey));
     const previous = employeeRecord(activeEmployee).culture.filter((theme) => !matched.has(theme));
     saveEmployee({
       capabilities,
       digital: 25 * capabilities.digital.filter(Boolean).length,
       ai: 25 * capabilities.ai.filter(Boolean).length,
-      culture: [...previous, ...[...get("culture-checks").querySelectorAll("input:checked")].map((check) => Number(check.value))],
+      culture: [...previous, ...[...get("culture-checks").querySelectorAll("input:checked")].map((check) => check.value.startsWith("custom:") ? check.value : Number(check.value))],
     });
     renderEmployeeFacts(employeeRecord(activeEmployee));
     renderDashboard();
@@ -513,6 +530,18 @@ let requestedProcess;
 let personnelTrigger;
 
 function allProcessEntries() {
+  if (workspaceProfile?.processes) {
+    return workspaceProfile.processes.map((process) => {
+      const area = areas.find((item) => item.id === process.area);
+      const owner = areaLeader(area);
+      const stage = process.status === "digital" ? 2 : ["partial", "progress"].includes(process.status) ? 1 : 0;
+      return {
+        key: process.id, area, name: process.name, status: process.status, stage, ai: 0,
+        reason: process.reason || undefined,
+        people: process.status === "progress" && owner ? [owner.id] : undefined,
+      };
+    });
+  }
   return areas.flatMap((area) => processGroups[area.id].map((process, index) => {
     const key = area.id + "-" + index;
     const [name, stage, ai, description, next] = process;
@@ -528,18 +557,21 @@ function processBadge(entry) {
 }
 
 function teamLabels(ids) {
-  return ids.map((id) => employees.find((employee) => employee.id === id).name).join(" · ");
+  const people = workspaceEmployees();
+  const names = ids.map((id) => people.find((employee) => employee.id === id)?.name).filter(Boolean);
+  return names.length ? names.join(" · ") : translate(["Offen", "Unassigned"]);
 }
 
 function renderDashboardFocus(entries) {
   const exceptions = entries.filter((entry) => processStates[entry.status].exclude);
   const work = entries.filter((entry) => entry.status === "progress");
+  const empty = `<li class="small muted">${translate(["Noch keine Einträge.", "No entries yet."])}</li>`;
   get("dashboard-focus").innerHTML = `
     <section class="card focus-panel"><h2>${translate(["In Bearbeitung", "In progress"])}</h2>
-      <ul>${work.map((entry) => `<li><a href="#prozesse" data-process-jump="${entry.key}">${translate(entry.name)}</a><p class="small muted">${teamLabels(entry.people)}</p></li>`).join("")}</ul>
+      <ul>${work.map((entry) => `<li><a href="#prozesse" data-process-jump="${entry.key}">${escapeText(cultureText(entry.name))}</a><p class="small muted">${escapeText(teamLabels(entry.people ?? []))}</p></li>`).join("") || empty}</ul>
     </section>
-    <section class="card focus-panel"><h2>${translate(["Bewusst manuell", "Intentionally manual"])}</h2>
-      <ul>${exceptions.map((entry) => `<li>${processBadge(entry)} <a href="#prozesse" data-process-jump="${entry.key}">${translate(entry.name)}</a><p class="small muted">${translate(entry.reason)}</p></li>`).join("")}</ul>
+    <section class="card focus-panel"><h2>${translate(["Digitalisierungsentscheidungen abgeschlossen", "Digitization decisions complete"])}</h2>
+      <ul>${exceptions.map((entry) => `<li>${processBadge(entry)} <a href="#prozesse" data-process-jump="${entry.key}">${escapeText(cultureText(entry.name))}</a><p class="small muted">${escapeText(cultureText(entry.reason))}</p></li>`).join("") || empty}</ul>
     </section>`;
 }
 
@@ -552,10 +584,12 @@ function showProcessMode(flow) {
 }
 
 function renderProcessFlow(entries) {
-  get("process-flow").innerHTML = processChains.map((chain) => `<section class="card flow-chain"><h3>${translate(chain.name)}</h3><ol>
+  const chains = workspaceProfile?.processes ?
+    [{ name: ["Eigene Prozesskette", "Your process flow"], keys: entries.map((entry) => entry.key) }] : processChains;
+  get("process-flow").innerHTML = chains.map((chain) => `<section class="card flow-chain"><h3>${translate(chain.name)}</h3><ol>
     ${chain.keys.map((key) => {
       const entry = entries.find((item) => item.key === key);
-      return `<li><a href="#prozesse" data-process-jump="${entry.key}"><strong>${translate(entry.name)}</strong><span class="small muted">${translate(entry.area.name)}</span>${processBadge(entry)}</a></li>`;
+      return `<li><a href="#prozesse" data-process-jump="${entry.key}"><strong>${escapeText(cultureText(entry.name))}</strong><span class="small muted">${translate(entry.area.name)}</span>${processBadge(entry)}</a></li>`;
     }).join("")}
     </ol></section>`).join("");
 }
@@ -583,11 +617,17 @@ function openProcess(key) {
   else location.hash = "prozesse";
 }
 
-function teamMode(org) {
-  get("team-directory").setAttribute("aria-pressed", String(!org));
-  get("team-org").setAttribute("aria-pressed", String(org));
-  get("employee-list").hidden = org;
-  get("org-chart").hidden = !org;
+function teamMode(mode) {
+  const panels = [
+    ["overview", "team-overview", "people-summary"],
+    ["directory", "team-directory", "employee-list"],
+    ["org", "team-org", "org-chart"],
+  ];
+  for (const [name, link, panel] of panels) {
+    get(panel).hidden = name !== mode;
+    if (name === mode) get(link).setAttribute("aria-current", "page");
+    else get(link).removeAttribute("aria-current");
+  }
 }
 
 function departureFlag(date) {
@@ -604,13 +644,13 @@ function todayISO() {
 }
 
 function renderPeopleSummary() {
-  const records = employees.map(employeeRecord);
+  const records = workspaceEmployees().map(employeeRecord);
   const departures = records.filter((record) => record.exit).sort((a, b) => a.exit.localeCompare(b.exit));
   get("people-summary").innerHTML = `<section class="card focus-panel"><h2>${translate(["Personal im Überblick", "People overview"])}</h2>
     <p><strong>${records.length}</strong> ${translate(["Mitarbeitende", "employees"])} · <strong>${departures.length}</strong> ${translate(["geplante Austritte", "planned departures"])}</p>
     <ul>${departures.map((record) => {
       const flag = departureFlag(record.exit);
-      return `<li><button class="link-button" type="button" data-employee="${record.id}">${record.name}</button> · ${displayDate(record.exit)}
+      return `<li><button class="link-button" type="button" data-employee="${record.id}">${escapeText(record.name)}</button> · ${displayDate(record.exit)}
         <span class="status ${flag.tone}">${translate(flag.label)}</span></li>`;
     }).join("")}</ul></section>`;
 }
