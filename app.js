@@ -73,7 +73,7 @@ function updateView(moveFocus = false) {
   const route = window.location.hash.slice(1);
   const peopleRoutes = { mitarbeitende: "overview", personalakten: "directory", organisation: "org" };
   const peopleView = peopleRoutes[route];
-  const activeId = peopleView ? "mitarbeitende" : views.some((view) => view.id === route) ? route : "start";
+  const activeId = route === "grundlagen" ? "unternehmen" : peopleView ? "mitarbeitende" : views.some((view) => view.id === route) ? route : "start";
   if (peopleView) teamMode(peopleView);
   for (const view of views) view.hidden = view.id !== activeId;
   for (const link of navLinks) {
@@ -91,6 +91,7 @@ function updateView(moveFocus = false) {
     window.scrollTo(0, 0);
   }
   if (activeId === "prozesse") revealRequestedProcess();
+  if (moveFocus && route === "grundlagen") get("digital-foundations").scrollIntoView({ block: "start" });
 }
 
 function renderLanguage() {
@@ -109,6 +110,8 @@ function renderLanguage() {
 initializeCulture();
 initializeHiring();
 initializeOperations();
+initializeWorkspaceTools();
+initializeRecruitingTools();
 renderLanguage();
 if (!workspaceProfile) openCultureSetup();
 
@@ -154,16 +157,16 @@ function invitationKey(index) {
 document.querySelector("#profiles").addEventListener("click", (event) => {
   const button = event.target.closest("[data-invite]");
   if (!button) return;
-  selectedProfile = Number(button.dataset.invite);
-  const profile = profiles[selectedProfile];
+  selectedProfile = button.dataset.invite;
+  const profile = allApplications().find((item) => item.id === selectedProfile);
   document.querySelector("#invitation-title").textContent =
     translate(["Einladung für ", "Invitation for "]) + profile.name;
   const key = invitationKey(profile.id);
   const previousDraft = profile.id === "lea" ? readLocal(invitationKey(0)) : profile.id === "sam" ? readLocal(invitationKey(1)) : null;
   const greeting = translate(["Hallo ", "Hi "]) + profile.name.split(" ")[0] + ",";
   const closing = translate(["Viele Grüße", "Best regards"]) + "\n" + companyName();
-  const role = openings.find((opening) => opening.id === profile.role);
-  const inviteText = translate(["Wir würden dich gern zu einem Gespräch über die ausgeschriebene Stelle einladen: ", "We’d like to invite you to discuss the opening for "]) + translate(role.title) + ".";
+  const role = allOpenings().find((opening) => opening.id === profile.role);
+  const inviteText = translate(["Wir würden dich gern zu einem Gespräch über die ausgeschriebene Stelle einladen: ", "We’d like to invite you to discuss the opening for "]) + cultureText(role.title) + ".";
   message.value = sessionDrafts.get(key) ?? readLocal(key) ?? previousDraft ?? [greeting, inviteText, closing].join("\n\n");
   invitationStatus.textContent = "";
   invitation.showModal();
@@ -176,7 +179,7 @@ document.querySelector("#send-invitation").addEventListener("click", () => {
     message.focus();
     return;
   }
-  const key = invitationKey(profiles[selectedProfile].id);
+  const key = invitationKey(selectedProfile);
   sessionDrafts.set(key, message.value);
   writeLocal(key, message.value);
   invitationStatus.textContent = translate(["Entwurf gespeichert.", "Draft saved."]);

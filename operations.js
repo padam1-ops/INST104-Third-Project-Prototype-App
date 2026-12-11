@@ -79,7 +79,7 @@ const get = (id) => document.getElementById(id);
 
 const initialPlans = {
   jana: [
-    { kind: "workshop", topic: ["Freigabe der Antwortentwürfe", "Approve draft responses"], date: "2027-01-14" },
+    { kind: "workshop", topic: ["Freigabe der Antwortentwürfe", "Approve draft responses"], date: "2026-12-11", inProgress: true },
   ],
   amina: [
     { kind: "learning", topic: ["Reparaturprotokoll digital ausfüllen", "Complete a digital repair log"], date: "2027-01-18" },
@@ -101,14 +101,14 @@ function loadOperations() {
 }
 
 function workspaceEmployees() {
-  if (!workspaceProfile?.people) return sampleEmployees;
-  return workspaceProfile.people.map((person) => ({
+  const base = workspaceProfile?.people ? workspaceProfile.people.map((person) => ({
     ...person, digital: null, ai: null, culture: [],
-  }));
+  })) : sampleEmployees;
+  return [...base, ...workspaceTools.people].map((person) => ({ ...person, ...personalData[person.id]?.identity }));
 }
 
 function areaLeader(area, people = workspaceEmployees()) {
-  return people.find((employee) => employee.id === area.lead)
+  return people.find((employee) => employee.id === area.lead && employee.area === area.id)
     ?? people.find((employee) => employee.area === area.id);
 }
 
@@ -116,8 +116,13 @@ function percentLabel(value) {
   return Number.isFinite(value) ? value + " %" : "–";
 }
 
+const initialAssessments = {
+  jana: [{ at: "2026-11-30T15:00:00Z", digital: 50, ai: 25, culture: 80 }, { at: "2026-12-10T15:00:00Z", digital: 75, ai: 50, culture: 100 }],
+  amina: [{ at: "2026-11-27T15:00:00Z", digital: 50, ai: 25, culture: 80 }, { at: "2026-12-08T15:00:00Z", digital: 75, ai: 50, culture: 80 }],
+};
+
 function employeeRecord(employee) {
-  return { plans: initialPlans[employee.id] ?? [], ...employee, ...personalData[employee.id] };
+  return { plans: initialPlans[employee.id] ?? [], assessments: initialAssessments[employee.id] ?? [], ...employee, ...personalData[employee.id] };
 }
 
 function saveEmployee(changes, employee = activeEmployee) {
@@ -185,6 +190,10 @@ function renderDashboard() {
     [`Selbsteinschätzung · KI: ${percentLabel(mean(records.map((record) => record.ai)))}`, `Self-assessment · AI: ${percentLabel(mean(records.map((record) => record.ai)))}`],
     { href: "#personalakten", label: ["Personalakten ansehen", "View personnel files"] },
   ) + metric(
+    ["Digitale Grundlagen", "Digital foundations"], foundationScore(),
+    [`${foundationSelection().length}/${foundationItems.length} Voraussetzungen erfüllt`, `${foundationSelection().length}/${foundationItems.length} prerequisites in place`],
+    { href: "#grundlagen", label: ["Checkliste ansehen", "View checklist"] },
+  ) + metric(
     ["Kultur-Fit im Team", "Team culture fit"], cultureScore,
     [`Selbsteinschätzung · ${matched.length}/5 zugeordnete Leitwerte`, `Self-assessment · ${matched.length}/5 mapped values`],
     { href: "#organisation", label: ["Team ansehen", "View team"] },
@@ -201,6 +210,7 @@ function renderDashboard() {
     `<article class="card metric"><h3>${translate(["Erfasste Prozesse", "Processes mapped"])}</h3><strong class="metric-value">${entries.length}</strong><p class="small muted">${processAreas.length} ${translate(["Unternehmensbereiche", "company areas"])}</p></article>
     <article class="card metric"><h3>${translate(["Prozesse mit KI", "Processes using AI"])}</h3><strong class="metric-value">${aiCount}</strong><p class="small muted">${translate(["Pilot oder im Einsatz", "In pilot or active use"])}</p></article>`;
   renderDashboardFocus(entries);
+  renderTeamActivity();
 }
 
 function renderProcessMap(announce = false) {
@@ -222,8 +232,10 @@ function renderProcessMap(announce = false) {
               <p>${escapeText(cultureText(entry.reason ?? entry.description ?? defaultProcessNotes[entry.stage]))}</p>
               ${processStates[entry.status].exclude ? "" : `<p class="small"><strong>${translate(["Nächster Schritt", "Next step"])}:</strong> ${translate(entry.next ?? defaultProcessActions[entry.stage])}</p>`}
               <p class="small muted">${translate(["Verantwortlich", "Owner"])}: ${escapeText(owner?.name ?? translate(["Offen", "Unassigned"]))}</p>
+              <p class="small muted">${translate(["Initiiert von", "Initiated by"])}: ${escapeText(processInitiator(entry.initiator))}</p>
               ${entry.people ? `<p class="small"><strong>${translate(["Arbeitet daran", "Working on this"])}:</strong> ${escapeText(teamLabels(entry.people))}</p>` : ""}
               <span class="status ${entry.ai ? "info" : "neutral"}">${translate(aiLabels[entry.ai])}</span>
+              <button class="link-button process-edit" type="button" data-edit-process="${entry.key}">${translate(["Prozess bearbeiten", "Edit process"])}</button>
             </div>
           </details>`).join("")}
       </div>
@@ -272,17 +284,20 @@ function renderOperations() {
   statuses.value = selectedStatus;
   renderProcessMap();
   renderProcessFlow(allProcessEntries());
+  renderProcessIdeas();
+  renderFoundations();
   renderTeam();
   renderPeopleSummary();
   renderInternalDevelopment();
   for (const item of document.querySelectorAll("[data-sample-processes]")) item.hidden = Boolean(workspaceProfile?.processes);
 }
 
-function setRecordPanel(development) {
-  get("record-skills").setAttribute("aria-pressed", String(!development));
-  get("record-development").setAttribute("aria-pressed", String(development));
-  get("skills-panel").hidden = development;
-  get("development-panel").hidden = !development;
+function setRecordPanel(view) {
+  const active = view === true ? "development" : view === false ? "skills" : view;
+  for (const panel of ["skills", "development", "progress"]) {
+    get("record-" + panel).setAttribute("aria-pressed", String(active === panel));
+    get(panel + "-panel").hidden = active !== panel;
+  }
 }
 
 function renderEmployeeFacts(record) {
@@ -300,8 +315,8 @@ function renderPlans(plans) {
   const today = todayISO();
   const sorted = plans.map((plan, index) => ({ ...plan, index })).sort((a, b) => a.date.localeCompare(b.date));
   const groups = [
-    { label: ["Geplant", "Upcoming"], entries: sorted.filter((plan) => !plan.completed && plan.date >= today), empty: ["Keine anstehenden Termine.", "No upcoming activities."] },
-    { label: ["Vergangenheit", "History"], entries: sorted.filter((plan) => plan.completed || plan.date < today).reverse(), empty: ["Noch keine vergangenen Termine.", "No past activities yet."] },
+    { label: ["Geplant", "Upcoming"], entries: sorted.filter((plan) => !plan.completed && (plan.date >= today || plan.inProgress)), empty: ["Keine anstehenden Termine.", "No upcoming activities."] },
+    { label: ["Vergangenheit", "History"], entries: sorted.filter((plan) => plan.completed || (!plan.inProgress && plan.date < today)).reverse(), empty: ["Noch keine vergangenen Termine.", "No past activities yet."] },
   ];
   for (const group of groups) {
     const section = document.createElement("section");
@@ -316,7 +331,7 @@ function renderPlans(plans) {
       section.append(empty);
     }
     for (const plan of group.entries) {
-      const row = document.createElement("label");
+      const row = document.createElement("div");
       row.className = "plan-row";
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
@@ -331,11 +346,19 @@ function renderPlans(plans) {
       const type = plan.kind === "workshop" ? "Workshop" : translate(["Lernschritt", "Learning activity"]);
       detail.textContent = type + " · " + displayDate(plan.date);
       row.append(checkbox, title, detail);
-      if (plan.completed || plan.date < today) {
+      if (plan.completed || plan.inProgress || plan.date < today) {
         const badge = document.createElement("span");
-        badge.className = plan.completed ? "status good" : "status attention";
-        badge.textContent = plan.completed ? translate(["Erledigt", "Complete"]) : translate(["Überfällig", "Overdue"]);
+        badge.className = plan.completed ? "status good" : plan.inProgress ? "status info" : "status attention";
+        badge.textContent = plan.completed ? translate(["Erledigt", "Complete"]) : plan.inProgress ? translate(["Läuft", "In progress"]) : translate(["Überfällig", "Overdue"]);
         row.append(badge);
+      }
+      if (!plan.completed && !plan.inProgress) {
+        const start = document.createElement("button");
+        start.type = "button";
+        start.className = "link-button";
+        start.dataset.startPlan = plan.index;
+        start.textContent = translate(["Starten", "Mark in progress"]);
+        row.append(start);
       }
       section.append(row);
     }
@@ -364,6 +387,7 @@ function openEmployee(employee, trigger = document.activeElement) {
   get("employee-subtitle").textContent = cultureText(employee.role) + " · " + translate(area.name);
   renderEmployeeFacts(record);
   renderCapabilities(record);
+  renderCompetenceHistory(record);
   const matched = matchingCompanyValues();
   get("culture-checks").innerHTML = matched.map((entry) =>
     `<label><input type="checkbox" value="${escapeText(themeKey(entry))}" ${record.culture.includes(themeKey(entry)) ? "checked" : ""}> ${escapeText(cultureText(entry.title))}</label>`
@@ -439,7 +463,7 @@ function initializeOperations() {
     ]));
     const matched = new Set(matchingCompanyValues().map(themeKey));
     const previous = employeeRecord(activeEmployee).culture.filter((theme) => !matched.has(theme));
-    saveEmployee({
+    saveSelfAssessment({
       capabilities,
       digital: 25 * capabilities.digital.filter(Boolean).length,
       ai: 25 * capabilities.ai.filter(Boolean).length,
@@ -469,27 +493,41 @@ function initializeOperations() {
     form.reset();
     renderPlans(employeeRecord(activeEmployee).plans);
     renderInternalDevelopment();
+    renderTeamActivity();
     get("plan-editor").open = false;
     get("plan-editor").querySelector("summary").focus();
+  });
+  get("development-items").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-start-plan]");
+    if (!button) return;
+    const index = Number(button.dataset.startPlan);
+    const plans = [...employeeRecord(activeEmployee).plans];
+    plans[index] = { ...plans[index], inProgress: true };
+    saveEmployee({ plans });
+    renderPlans(plans);
+    renderTeamActivity();
+    get("development-items").querySelector(`[data-plan="${index}"]`)?.focus();
+    get("development-status").textContent = translate(["Als laufend markiert.", "Marked in progress."]);
   });
   get("development-items").addEventListener("change", (event) => {
     const checkbox = event.target;
     if (!checkbox.matches("[data-plan]")) return;
     const plans = [...employeeRecord(activeEmployee).plans];
     const index = Number(checkbox.dataset.plan);
-    plans[index] = { ...plans[index], completed: checkbox.checked };
+    plans[index] = { ...plans[index], completed: checkbox.checked, inProgress: false, completedAt: checkbox.checked ? new Date().toISOString() : null };
     saveEmployee({ plans });
     renderPlans(plans);
     renderInternalDevelopment();
+    renderTeamActivity();
     get("development-items").querySelector(`[data-plan="${index}"]`)?.focus();
     get("development-status").textContent = translate(["Lernplan aktualisiert.", "Learning plan updated."]);
   });
 }
 
 const processDecisions = {
-  "service-0": { status: "progress", people: ["jana", "noah", "ben"], reason: ["Testfälle und Freigabe der KI-Entwürfe werden erprobt.", "The team is testing cases and the approval process for AI drafts."] },
-  "workshop-2": { status: "progress", people: ["amina", "leon"], reason: ["Die Werkstatt führt ein gemeinsames digitales Reparaturprotokoll ein.", "The workshop is introducing a shared digital repair log."] },
-  "people-2": { status: "progress", people: ["elena", "ben", "jana"], reason: ["Lernaufgaben und Workshops werden den Pilotrollen zugeordnet.", "Learning tasks and workshops are being assigned to pilot roles."] },
+  "service-0": { status: "progress", initiator: "jana", people: ["jana", "noah", "ben"], reason: ["Testfälle und Freigabe der KI-Entwürfe werden erprobt.", "The team is testing cases and the approval process for AI drafts."] },
+  "workshop-2": { status: "progress", initiator: "amina", people: ["amina", "leon"], reason: ["Die Werkstatt führt ein gemeinsames digitales Reparaturprotokoll ein.", "The workshop is introducing a shared digital repair log."] },
+  "people-2": { status: "progress", initiator: "elena", people: ["elena", "ben", "jana"], reason: ["Lernaufgaben und Workshops werden den Pilotrollen zugeordnet.", "Learning tasks and workshops are being assigned to pilot roles."] },
   "service-3": { status: "low-value", reason: ["Bei wenigen, unregelmäßigen Rückrufen ist der Aufwand für Automatisierung höher als die erwartete Zeitersparnis.", "For a few irregular calls, the cost of automation outweighs the expected time savings."] },
   "operations-3": { status: "low-value", reason: ["Bei wenigen aktiven Lieferanten genügt die persönliche Jahresbewertung.", "With few active suppliers, a personal annual review is sufficient."] },
   "workshop-3": { status: "physical", reason: ["Sicht-, Funktions- und Sicherheitsprüfung am Gerät brauchen eine Person vor Ort. Das Ergebnis kann digital dokumentiert werden.", "Visual, functional and safety checks require a person on site. The result can be recorded digitally."] },
@@ -529,7 +567,7 @@ let selectedStatus = "";
 let requestedProcess;
 let personnelTrigger;
 
-function allProcessEntries() {
+function baseProcessEntries() {
   if (workspaceProfile?.processes) {
     return workspaceProfile.processes.map((process) => {
       const area = areas.find((item) => item.id === process.area);
@@ -549,6 +587,10 @@ function allProcessEntries() {
     const status = decision.status ?? ["manual", "partial", "digital"][stage];
     return { key, area, name, stage, ai, description, next, ...decision, status };
   }));
+}
+
+function allProcessEntries() {
+  return updatedProcessEntries(baseProcessEntries());
 }
 
 function processBadge(entry) {
@@ -618,6 +660,7 @@ function openProcess(key) {
 }
 
 function teamMode(mode) {
+  get("add-person-record").hidden = mode !== "directory";
   const panels = [
     ["overview", "team-overview", "people-summary"],
     ["directory", "team-directory", "employee-list"],

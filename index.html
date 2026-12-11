@@ -9,12 +9,14 @@
   <script defer src="culture.js"></script>
   <script defer src="hiring.js"></script>
   <script defer src="operations.js"></script>
+  <script defer src="workspace-tools.js"></script>
+  <script defer src="recruiting-tools.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-en="Skip to content">Zum Inhalt</a>
   <aside class="sidebar">
-    <a class="brand" href="#start"><span class="brand-mark" aria-hidden="true">DTC</span> DigiTeamCompass</a>
+    <a class="brand" href="#start"><span class="brand-mark" aria-hidden="true"><i class="brand-compass"></i></span> DigiTeamCompass</a>
     <div class="workspace"><span id="workspace-initials" class="workspace-icon" aria-hidden="true">NW</span><span><strong data-company-name>Northline Works</strong><span data-en="Workspace">Arbeitsbereich</span></span></div>
     <nav aria-label="Hauptnavigation" data-en-label="Main navigation">
       <a href="#start" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span data-en="Home">Startseite</span></a>
@@ -41,12 +43,16 @@
           <div id="dashboard-areas" class="area-grid"></div>
         </section>
         <div id="dashboard-focus" class="content-section"></div>
+        <section class="content-section" id="team-activity" aria-labelledby="activity-title">
+          <h2 id="activity-title" data-en="Learning and progress">Lernen und Fortschritt</h2>
+          <div id="team-activity-items" class="activity-grid"></div>
+        </section>
       </section>
 
       <section id="unternehmen" data-view hidden>
         <div class="page-intro">
           <div><h1 data-en="Company">Unternehmen</h1><p class="subtitle" id="company-subtitle"></p></div>
-          <button class="button outline" id="edit-culture" type="button" data-en="Edit purpose and values">Zweck und Leitwerte bearbeiten</button>
+          <div class="toolbar"><button class="button outline" id="edit-company-name" type="button" data-en="Edit company name">Firmennamen ändern</button><button class="button outline" id="edit-culture" type="button" data-en="Edit purpose and values">Zweck und Leitwerte bearbeiten</button></div>
         </div>
         <section class="philosophy" aria-labelledby="purpose-title">
           <div class="philosophy-copy">
@@ -63,11 +69,20 @@
           <p class="section-lead" data-en="Five principles for how we work together, inspired by John Strelecky.">Fünf Leitwerte für unsere Zusammenarbeit, inspiriert von John Strelecky.</p>
           <div id="values" class="values-grid"></div>
         </section>
+        <section class="content-section card" id="digital-foundations" aria-labelledby="foundations-title">
+          <div class="section-heading"><h2 id="foundations-title" data-en="Digital foundations">Digitale Grundlagen</h2><strong id="foundations-score"></strong></div>
+          <p class="small muted" data-en="Shared tools and safeguards that support digital workflows.">Gemeinsame Werkzeuge und Regeln als Grundlage digitaler Abläufe.</p>
+          <div id="foundations-checklist" class="foundation-list"></div>
+        </section>
       </section>
 
       <section id="prozesse" data-view hidden>
         <div class="page-intro"><div><h1 data-en="Processes">Prozesse</h1><p class="subtitle" data-en="Map of processes by company area.">Prozesslandkarte nach Unternehmensbereich.</p></div></div>
         <div id="process-overview" class="metrics-grid"></div>
+        <section class="content-section card" aria-labelledby="process-ideas-title">
+          <div class="section-heading"><h2 id="process-ideas-title" data-en="Team process ideas">Prozessideen aus dem Team</h2><button class="button outline" id="add-process-idea" type="button" data-en="Suggest an improvement">Verbesserung vorschlagen</button></div>
+          <div id="process-ideas"></div>
+        </section>
         <section class="content-section" aria-labelledby="process-map-title">
           <div class="section-heading analysis-heading"><h2 id="process-map-title" data-en="Process map">Prozesslandkarte</h2>
             <div class="process-controls">
@@ -111,6 +126,12 @@
         <aside class="card opening-panel">
           <label class="filter" for="opening-select"><span data-en="Open position">Offene Stelle</span><select id="opening-select"></select></label>
           <div id="opening-details"></div>
+          <div class="toolbar">
+            <button class="button primary" id="new-opening" type="button" data-en="Create opening">Stelle anlegen</button>
+            <button class="button outline" id="new-application" type="button" data-en="Add application">Bewerbung erfassen</button>
+            <button class="button outline" id="example-applications" type="button" data-en="Load sample applications">Beispielbewerbungen laden</button>
+          </div>
+          <p id="recruiting-status" class="record-status" role="status"></p>
         </aside>
         <section class="content-section" aria-labelledby="profile-title">
           <div class="section-heading"><h2 id="profile-title" data-en="Compare profiles">Profile vergleichen</h2></div>
@@ -145,6 +166,7 @@
         </nav>
         <div id="people-summary" class="people-summary"></div>
         <div id="employee-list" class="directory" hidden></div>
+        <button id="add-person-record" class="button outline" type="button" data-en="Add employee" hidden>Mitarbeitende hinzufügen</button>
         <div id="org-chart" class="org-chart" hidden></div>
       </section>
     </main>
@@ -195,10 +217,15 @@
   <dialog id="employee-dialog" class="employee-dialog" aria-labelledby="employee-title">
     <div class="dialog-top"><div><p class="eyebrow" data-en="Personnel file">Personalakte</p><h2 id="employee-title"></h2></div><button class="close" id="close-employee" type="button" aria-label="Personalakte schließen" data-en-label="Close personnel file">×</button></div>
     <p id="employee-subtitle" class="subtitle"></p>
+    <div class="toolbar record-toolbar">
+      <button class="button outline" id="edit-person-record" type="button" data-en="Edit employee details">Stammdaten bearbeiten</button>
+      <button class="button outline" id="employee-process-idea" type="button" data-en="Suggest a process improvement">Prozessverbesserung vorschlagen</button>
+    </div>
     <div id="employee-facts" class="record-facts"></div>
     <div class="segmented record-switch" role="group" aria-label="Personalakte" data-en-label="Personnel file">
       <button type="button" id="record-skills" aria-pressed="true" data-en="Skills">Kompetenzen</button>
       <button type="button" id="record-development" aria-pressed="false" data-en="Development">Entwicklung</button>
+      <button type="button" id="record-progress" aria-pressed="false" data-en="Progress">Verlauf</button>
     </div>
     <section id="skills-panel">
       <form id="skills-form">
@@ -210,6 +237,7 @@
         <p class="record-status" id="skills-status" role="status"></p>
       </form>
     </section>
+    <section id="progress-panel" hidden></section>
     <section id="development-panel" hidden>
       <div id="development-items"></div>
       <details id="plan-editor" class="plan-editor">
@@ -233,6 +261,24 @@
         </form>
       </details>
     </section>
+  </dialog>
+
+  <dialog id="workspace-editor" class="employee-dialog" aria-labelledby="workspace-editor-title">
+    <div class="dialog-top"><h2 id="workspace-editor-title"></h2><button type="button" class="close" id="close-workspace-editor" aria-label="Schließen" data-en-label="Close">×</button></div>
+    <form id="workspace-editor-form">
+      <div id="workspace-editor-fields" class="editor-fields"></div>
+      <p id="workspace-editor-status" class="record-status" role="status"></p>
+      <button type="submit" class="button primary" data-en="Save">Speichern</button>
+    </form>
+  </dialog>
+
+  <dialog id="recruiting-editor" class="employee-dialog" aria-labelledby="recruiting-editor-title">
+    <div class="dialog-top"><h2 id="recruiting-editor-title"></h2><button type="button" class="close" id="close-recruiting-editor" aria-label="Schließen" data-en-label="Close">×</button></div>
+    <form id="recruiting-editor-form">
+      <div id="recruiting-editor-fields" class="editor-fields"></div>
+      <p id="recruiting-editor-status" class="record-status" role="status"></p>
+      <button type="submit" class="button primary" data-en="Save">Speichern</button>
+    </form>
   </dialog>
 
   <dialog id="invitation" aria-labelledby="invitation-title">

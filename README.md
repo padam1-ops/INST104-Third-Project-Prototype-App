@@ -9,22 +9,24 @@ Klickbarer Website-Prototyp für INST104 – *Third Project: You Are A Designer*
 ## Rundgang
 
 - **Einrichtung.** Vier Schritte erfassen Firmennamen, Zweck und fünf Leitwerte, Prozesse und Mitarbeitende. Pro Schritt lassen sich eigene Eingaben oder Beispieldaten verwenden. Eigene Prozesse erscheinen in Eingabereihenfolge auch als Prozesskette. Unter **Company** lässt sich jeder Leitwert über seine Karte bearbeiten. Neben fünf vorgegebenen Themen lässt sich ein eigenes Vergleichsthema eintragen. Bei Beispielen ohne passendes Thema erscheint das als unverglichen.
-- **Startseite.** Drei Karten zeigen den Digitalisierungsstand der Abläufe, digitale und KI-Kompetenz sowie die kulturelle Selbsteinschätzung des Teams. Bereichskarten filtern die Prozesslandkarte. **Team ansehen** öffnet das Organigramm. Die Übersicht listet in Arbeit befindliche Prozesse mit den beteiligten Personen und abgeschlossene Digitalisierungsentscheidungen mit Begründung.
-- **Prozesse.** Nach Bereich und Status filtern oder drei verbundene Prozessketten öffnen. Klickbare Schritte führen zum jeweiligen Ablauf. Die Detailansicht zeigt Zuständigkeit, KI-Einsatz, Begründung oder nächsten Schritt.
-- **Bewerbende.** Zwei offene Stellen mit jeweils drei Profilen. Kriterien decken Stellenanforderungen und digitale Fähigkeiten ab. Grundvoraussetzungen sind hervorgehoben. Der Wertevergleich stellt die eigenen Angaben der Bewerbenden dem Unternehmensprofil gegenüber. Im internen Kompetenzaufbau kann man Lernaufgaben und Workshops zuordnen.
-- **People.** Übersicht, Personalakten und Organigramm sind getrennte Ansichten. Die Übersicht zeigt Austrittstermine und den Zeitbedarf für Übergaben. Personalakten öffnen sich über Verzeichnis oder Organigramm. Selbsteinschätzungen beantworten konkrete digitale und KI-bezogene Aufgaben mit Ja oder Nein. Entwicklung trennt geplante von vergangenen, erledigten und überfälligen Terminen.
+- **Startseite.** Vier Kennzahlen unterscheiden digitale Grundlagen, Prozessdigitalisierung, digitale und KI-Kompetenz und die kulturelle Selbsteinschätzung des Teams. Dazu kommen laufende und geplante Workshops sowie Verbesserungen aus gespeicherten Selbsteinschätzungen.
+- **Company.** Firmenname, Zweck und Leitwerte bleiben bearbeitbar. Die Checkliste **Digital foundations** enthält sechs Voraussetzungen wie gemeinsame Dateiablage, Zugriffsrechte, Datensicherung und Regeln für KI. Der Haken dokumentiert die eigene Einschätzung.
+- **Prozesse.** Die Karte lässt sich filtern und zeigt verknüpfte Abläufe. Prozessname, Bereich, Digitalisierungsstand und Begründung lassen sich nachträglich ändern. Teamideen können aus einer Personalakte oder der Prozessansicht vorgeschlagen und in die Karte übernommen werden. Initiative und Verantwortung werden getrennt gezeigt.
+- **Bewerbende.** Eigene Stellen mit beruflichen und digitalen Anforderungen, Muss-Kriterien und erwarteten Werten anlegen. Bewerbungen manuell erfassen und bearbeiten oder pro eigener Stelle zwei gekennzeichnete Beispielprofile laden. Stellen können lokal bearbeitet werden. Es werden keine Anzeigen veröffentlicht oder Profile von Plattformen geladen.
+- **People.** Übersicht, Personalakten und Organigramm sind getrennt. Name, Rolle, Bereich und optionale Geburts- und Austrittsdaten bleiben bearbeitbar. Unter **Progress** zeigt die Personalakte den Verlauf für Digital-, KI- und Werte-Selbsteinschätzung. Unter **Development** lassen sich Workshops als laufend oder abgeschlossen markieren.
 
 ## Kennzahlen und Status
 
 | Kennzahl | Berechnung |
 | --- | --- |
+| Digitale Grundlagen | Anteil der sechs abgehakten technischen und organisatorischen Voraussetzungen. |
 | Prozessdigitalisierung | Mittelwert der berücksichtigten Abläufe mit 0, 50 oder 100 Punkten für manuell, teildigital und digital. In Bearbeitung behält der Ablauf die Punkte seines aktuellen Stands. Wirtschaftlich derzeit unattraktive und physisch nicht digitalisierbare Schritte sind ausgenommen. |
 | Digitalkompetenz und KI-Kompetenz | Separater Mittelwert aus vier Ja/Nein-Kriterien je Person. Bereits gespeicherte Werte aus der vorherigen Version werden bis zur nächsten Selbsteinschätzung übernommen. |
 | Kultur im Team | Durchschnittlicher Anteil der zugeordneten Unternehmensleitwerte, die Mitarbeitende für sich auswählen. |
-| Fähigkeiten-Fit | Anteil erfüllter Kriterien, je drei zur Stelle und zu digitalen Fähigkeiten. Fehlende Grundvoraussetzungen werden zusätzlich ausgewiesen. |
+| Fähigkeiten-Fit | Anteil erfüllter Kriterien aus den beruflichen und digitalen Anforderungen der ausgewählten Stelle. Unbekannte Kriterien bleiben sichtbar. Fehlende Grundvoraussetzungen werden zusätzlich ausgewiesen. |
 | Werteübereinstimmung | Durchschnitt aus ähnlich (100), teilweise ähnlich (50) und Unterschied (0) über die zugeordneten Themen. Die Übereinstimmung ist eine vorgegebene Einordnung der Beispielprofile. Eine freie Texteingabe löst keine automatische Inhaltsanalyse aus. |
 
-Austritte bis ein Jahr im Voraus sind als dringend markiert, bis zwei Jahre als Übergabeplanung. Vergangene Austrittsdaten werden zur Prüfung markiert. Alter und Austritt fließen in keine Fit-Berechnung ein. Eingaben und Entwürfe bleiben lokal im Browser. Eigene Mitarbeitende beginnen ohne erfasste Digital- oder KI-Selbsteinschätzung. Der jeweilige Teamwert berücksichtigt vorhandene Angaben. Rollen und Anmeldungen werden im Prototyp nicht geprüft.
+Austritte bis ein Jahr im Voraus sind als dringend markiert, bis zwei Jahre als Übergabeplanung. Vergangene Austrittsdaten werden zur Prüfung markiert. Alter und Austritt fließen in keine Fit-Berechnung ein. Eingaben, Bewerbungen, Workshops und Vorschläge bleiben lokal im Browser. Die Auswahl der Person als Initiator ist Teil des Prototyps und bildet keine getrennten Nutzerkonten ab. Eigene Mitarbeitende beginnen ohne erfasste Digital- oder KI-Selbsteinschätzung. Der jeweilige Teamwert berücksichtigt vorhandene Angaben. Rollen und Anmeldungen werden im Prototyp nicht geprüft.
 
 ## Designentscheidungen aus INST104
 

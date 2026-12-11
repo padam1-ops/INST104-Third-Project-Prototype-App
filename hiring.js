@@ -64,6 +64,8 @@ let selectedOpening = openings[0].id;
 function initializeHiring() {
   get("opening-select").addEventListener("change", (event) => {
     selectedOpening = event.target.value;
+    writeLocal("digiteamcompass-selected-opening", selectedOpening);
+    get("recruiting-status").textContent = "";
     renderProfiles();
   });
   get("internal-development").addEventListener("click", (event) => {
@@ -86,63 +88,75 @@ function initializeHiring() {
     get("assignment-editor").open = false;
     get("assignment-editor").querySelector("summary").focus();
     renderInternalDevelopment();
+    renderTeamActivity();
   });
 }
 
 function capabilityMark(present) {
-  return `<span class="status ${present ? "good" : "attention"}">${present ? translate(["Ja", "Yes"]) : translate(["Nein", "No"])}</span>`;
+  const [tone, label] = present === 1 ? ["good", ["Ja", "Yes"]] :
+    present === 0 ? ["attention", ["Nein", "No"]] : ["neutral", ["Offen", "Unknown"]];
+  return `<span class="status ${tone}">${translate(label)}</span>`;
 }
 
 function renderProfiles() {
-  const opening = openings.find((item) => item.id === selectedOpening);
+  const opening = selectedRole();
+  const requirements = roleRequirements(opening);
+  const expected = roleValues(opening);
   const select = get("opening-select");
-  select.innerHTML = openings.map((item) => `<option value="${item.id}">${translate(item.title)}</option>`).join("");
+  select.innerHTML = allOpenings().map((item) => `<option value="${item.id}">${escapeText(cultureText(item.title))}</option>`).join("");
   select.value = selectedOpening;
-  get("opening-details").innerHTML = `<p>${translate(opening.description)}</p>
-    <details><summary>${translate(["Grundvoraussetzungen der Stelle", "Essential role requirements"])}</summary>
-    <ul>${opening.criteria.slice(0, 2).map((criterion) => `<li>${translate(criterion)}</li>`).join("")}</ul></details>`;
+  const roleEssentials = requirements.filter((item) => item.essential);
+  get("opening-details").innerHTML = `<p>${escapeText(cultureText(opening.description))}</p>
+    ${roleEssentials.length ? `<details><summary>${translate(["Grundvoraussetzungen der Stelle", "Essential role requirements"])}</summary>
+     <ul>${roleEssentials.map((item) => `<li>${escapeText(cultureText(item.label))}</li>`).join("")}</ul></details>` : ""}
+    ${expected.length ? `<p class="small muted"><strong>${translate(["Erwartete Werte", "Expected values"])}:</strong>
+     ${expected.map((entry) => escapeText(cultureText(entry.title))).join(" · ")}</p>` : ""}
+    ${opening.requirements ? `<button type="button" class="link-button" data-edit-opening>${translate(["Stelle bearbeiten", "Edit opening"])}</button>` : ""}`;
 
   const list = get("profiles");
   const expanded = new Set([...list.querySelectorAll("[open]")].map((detail) => detail.dataset.comparison));
-  const matching = matchingCompanyValues();
-  list.innerHTML = profiles.map((profile, index) => {
-    if (profile.role !== selectedOpening) return "";
-    const roleScore = profile.skills.slice(0, 3).filter(Boolean).length;
-    const digitalScore = profile.skills.slice(3).filter(Boolean).length;
-    const score = Math.round((roleScore + digitalScore) / profile.skills.length * 100);
-    const missesEssential = profile.skills.slice(0, 2).includes(0);
-    const compared = matching.map((entry) => ({
-      entry,
-      preference: profile.own.find(([theme, , de, en]) => entry.customTheme
-        ? [de, en, ...themeLabels[theme]].some((label) => normalizeTheme(label) === normalizeTheme(entry.customTheme))
-        : theme === entry.theme),
-    }));
-    const scored = compared.filter(({ preference }) => preference);
-    const alignment = scored.length ? mean(scored.map(({ preference }) => 50 * preference[1])) + " %" : "–";
-    const comparisonRows = compared.map(({ entry, preference }) => preference ? `<li><strong>${escapeText(cultureText(entry.title))}</strong>
-      <span class="status ${["attention", "caution", "good"][preference[1]]}">${translate(alignmentLabels[preference[1]])}</span>
-      <p>${translate(["Eigener Wert", "Candidate value"])}: ${translate(preference.slice(2))}</p></li>` : `<li><strong>${escapeText(cultureText(entry.title))}</strong>
-      <span class="status neutral">${translate(["Kein passender Profilwert", "No corresponding profile value"])}</span>
-      <p>${escapeText(entry.customTheme)}</p></li>`).join("");
-    const own = profile.own.map((preference) => `<li>${translate(preference.slice(2))}</li>`).join("");
+  list.innerHTML = allApplications().filter((profile) => profile.role === selectedOpening).map((profile) => {
+    const checks = requirements.map((requirement, index) => ({ ...requirement, present: profile.skills[index] ?? null }));
+    const skillsSummary = ["role", "digital"].map((kind) => {
+      const group = checks.filter((check) => check.kind === kind);
+      const label = kind === "role" ? translate(["Stelle", "Role"]) : translate(["Digital", "Digital"]);
+      return group.length ? label + " " + group.filter((check) => check.present === 1).length + "/" + group.length : "";
+    }).filter(Boolean).join(" · ");
+    const skillScore = checks.some((check) => check.present !== null) ? Math.round(100 * checks.filter((check) => check.present === 1).length / checks.length) : null;
+    const missing = checks.some((check) => check.essential && check.present === 0);
+    const needsReview = checks.some((check) => check.essential && check.present === null);
+    const essentialTone = missing ? "attention" : needsReview ? "caution" : "good";
+    const essentialLabel = missing ? ["Grundvoraussetzung offen", "Essential requirement missing"] :
+      needsReview ? ["Grundvoraussetzung prüfen", "Verify essential requirement"] : ["Grundvoraussetzungen erfüllt", "Essentials met"];
+
+    const comparisons = evaluateValues(profile, opening);
+    const scores = comparisons.flatMap(({ score }) => Number.isFinite(score) ? [50 * score] : []);
+    const comparisonRows = comparisons.map(({ entry, score, statement }) => `<li><strong>${escapeText(cultureText(entry.title))}</strong>
+      <span class="status ${["attention", "caution", "good"][score] ?? "neutral"}">${Number.isFinite(score) ? translate(alignmentLabels[score]) : translate(["Kein passender Profilwert", "No corresponding profile value"])}</span>
+      ${statement ? `<p>${translate(["Eigener Wert", "Candidate value"])}: ${escapeText(statement)}</p>` : ""}</li>`).join("");
     return `<article class="card profile">
-      <div class="profile-heading"><span class="avatar" aria-hidden="true">${profile.initials}</span><div><h3>${profile.name}</h3><p class="small muted">${translate(profile.title)}</p></div></div>
+      <div class="profile-heading"><span class="avatar" aria-hidden="true">${escapeText(profile.initials)}</span><div><h3>${escapeText(profile.name)}</h3><p class="small muted">${escapeText(cultureText(profile.title))}</p></div></div>
+      ${profile.source === "manual" ? "" : `<p class="small muted">${translate(["Beispielbewerbung", "Sample application"])}</p>`}
+      ${profile.note ? `<p class="small muted">${escapeText(profile.note)}</p>` : ""}
       <div class="fit-grid">
-        <div class="score"><span>${translate(["Fähigkeiten-Fit", "Skills fit"])}</span><strong>${score} %</strong><span>${translate(["Stelle", "Role"])} ${roleScore}/3 · ${translate(["Digital", "Digital"])} ${digitalScore}/3</span></div>
-        <div class="score culture-score"><span>${translate(["Werteübereinstimmung", "Values alignment"])}</span><strong>${alignment}</strong><span>${scored.length}/5 ${translate(["Leitwerte verglichen", "values compared"])}</span></div>
+        <div class="score"><span>${translate(["Fähigkeiten-Fit", "Skills fit"])}</span><strong>${percentLabel(skillScore)}</strong><span>${skillsSummary}</span></div>
+        <div class="score culture-score"><span>${translate(["Werteübereinstimmung", "Values alignment"])}</span><strong>${percentLabel(mean(scores))}</strong><span>${scores.length}/${expected.length} ${translate(["Leitwerte verglichen", "values compared"])}</span></div>
       </div>
-      <span class="status ${missesEssential ? "attention" : "good"}">${missesEssential ? translate(["Grundvoraussetzung offen", "Essential requirement missing"]) : translate(["Grundvoraussetzungen erfüllt", "Essentials met"])}</span>
-      <details class="comparison" data-comparison="${index}-skills" ${expanded.has(index + "-skills") ? "open" : ""}><summary>${translate(["Fähigkeiten im Vergleich", "Compare skills"])}</summary>
-        <ul>${opening.criteria.map((criterion, item) => `<li><strong>${translate(criterion)}</strong> ${capabilityMark(profile.skills[item])}
-          <p class="small muted">${item < 2 ? translate(["Grundvoraussetzung", "Essential requirement"]) : item < 3 ? translate(["Stelle", "Role"]) : translate(["Digital", "Digital"])}</p></li>`).join("")}</ul>
+      ${roleEssentials.length ? `<span class="status ${essentialTone}">${translate(essentialLabel)}</span>` : ""}
+      <details class="comparison" data-comparison="${profile.id}-skills" ${expanded.has(profile.id + "-skills") ? "open" : ""}><summary>${translate(["Fähigkeiten im Vergleich", "Compare skills"])}</summary>
+        <ul>${checks.map((check) => `<li><strong>${escapeText(cultureText(check.label))}</strong> ${capabilityMark(check.present)}
+          <p class="small muted">${check.essential ? translate(["Grundvoraussetzung", "Essential requirement"]) : check.kind === "role" ? translate(["Stelle", "Role"]) : translate(["Digital", "Digital"])}</p></li>`).join("")}</ul>
       </details>
-      <details class="comparison" data-comparison="${index}-culture" ${expanded.has(index + "-culture") ? "open" : ""}><summary>${translate(["Eigene Werte und Übereinstimmung", "Own values and alignment"])}</summary>
-        ${compared.length ? `<ul>${comparisonRows}</ul>` : `<p>${translate(["Ordne den Unternehmenswerten Vergleichsthemen zu, damit ein Abgleich möglich ist.", "Map comparison themes to your company values to enable alignment."])}</p><ul>${own}</ul>`}
-        ${compared.length ? `<details><summary>${translate(["Alle eigenen Werte", "All candidate values"])}</summary><ul>${own}</ul></details>` : ""}
+      <details class="comparison" data-comparison="${profile.id}-culture" ${expanded.has(profile.id + "-culture") ? "open" : ""}><summary>${translate(["Eigene Werte und Übereinstimmung", "Own values and alignment"])}</summary>
+        ${comparisons.length ? `<ul>${comparisonRows}</ul>` : `<p>${translate(["Für diese Stelle sind keine Vergleichswerte hinterlegt.", "This opening has no values selected for comparison."])}</p>`}
+        ${profile.own?.length ? `<details><summary>${translate(["Alle eigenen Werte", "All candidate values"])}</summary><ul>${profile.own.map((preference) => `<li>${translate(preference.slice(2))}</li>`).join("")}</ul></details>` : ""}
       </details>
-      <button class="button outline" type="button" data-invite="${index}">${translate(["Einladung vorbereiten", "Prepare invitation"])}</button>
+      <div class="toolbar">
+        <button class="button outline" type="button" data-invite="${profile.id}">${translate(["Einladung vorbereiten", "Prepare invitation"])}</button>
+        ${profile.source === "manual" ? `<button type="button" class="link-button" data-edit-application="${profile.id}">${translate(["Bewerbung bearbeiten", "Edit application"])}</button>` : ""}
+      </div>
     </article>`;
-  }).join("");
+  }).join("") || `<p class="card">${translate(["Für diese Stelle gibt es noch keine Bewerbungen.", "No applications for this opening yet."])}</p>`;
 }
 
 function renderInternalDevelopment() {
