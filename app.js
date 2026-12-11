@@ -6,13 +6,6 @@ const values = [
   [["Menschen im Blick behalten", "Keep people in mind"], ["Wir erklären Entscheidungen verständlich und prüfen KI-Entwürfe vor der Freigabe.", "We explain decisions clearly and review AI drafts before approving them."]],
 ];
 
-const skills = [
-  ["Testfälle für KI-Ausgaben definieren", "Define test cases for AI outputs"],
-  ["Fehler in Antwortentwürfen erkennen", "Spot errors in response drafts"],
-  ["Prüfergebnisse dokumentieren", "Document review findings"],
-  ["Kundenanfragen einordnen", "Categorize customer inquiries"],
-];
-
 const digitization = [
   ["Teilweise digital", "Partly digitized"],
   ["Digital", "Digitized"],
@@ -26,54 +19,6 @@ const findings = [
   [["Terminplanung beibehalten", "Keep the current scheduling process"], ["Die Disposition nutzt bereits einen gemeinsamen digitalen Kalender.", "The scheduling team already uses a shared digital calendar."], "Prozesshandbuch.pdf", 1],
   [["Wissen dokumentieren", "Document team knowledge"], ["Erfahrungen zu Sonderfällen werden meist mündlich weitergegeben.", "Lessons from unusual cases are mostly passed on verbally."], "Teamübersicht.docx", 2],
   [["Prüfung von KI-Ausgaben aufbauen", "Build AI review skills"], ["Im Team ist bisher keine systematische Prüfung von KI-Entwürfen dokumentiert.", "The team has yet to document a systematic way of reviewing AI drafts."], "Teamübersicht.docx", 3],
-];
-
-const open = (de, en) => ({ text: [de, en], supported: false });
-const evidence = (de, en) => ({ text: [de, en], supported: true });
-
-const profiles = [
-  {
-    name: "Lea Berger",
-    initials: "LB",
-    role: ["Prozessassistenz", "Process assistant"],
-    accent: "",
-    summary: ["Hat KI-Ausgaben in einer Arbeitsprobe systematisch geprüft. Die Abläufe des Handwerksbetriebs lernt sie in der Einarbeitung.", "Used a systematic approach to checking AI outputs in a work sample. She would learn the repair business’s workflow during onboarding."],
-    skills: [
-      evidence("Hat Testfälle für häufige und ungewöhnliche Anfragen definiert.", "Defined test cases for common and unusual inquiries."),
-      evidence("Hat in der Arbeitsprobe falsche Zusagen erkannt.", "Spotted incorrect commitments in the work sample."),
-      evidence("Hat Fehler und Korrekturen in einem Prüfprotokoll festgehalten.", "Recorded errors and fixes in a review log."),
-      open("Wie ordnet Lea typische Anfragen aus dem Handwerk zu?", "How would Lea categorize common repair inquiries?"),
-    ],
-    culture: [
-      evidence("Hat bei Verzögerungen früh informiert und einen Ersatztermin vereinbart.", "Flagged delays early and arranged a replacement appointment."),
-      evidence("Hat Testfälle und Fehlerbeispiele für das Team dokumentiert.", "Documented test cases and errors for the team."),
-      evidence("Hat unklare Antworten markiert und zur Freigabe vorgelegt.", "Flagged unclear answers for approval."),
-      open("Wie holt Lea Feedback ein, wenn sie einen neuen Ablauf erprobt?", "How does Lea ask for feedback when trying a new workflow?"),
-      evidence("Hat eine technische Fehlermeldung verständlich erklärt.", "Explained a technical error in plain language."),
-    ],
-    invite: ["Deine Arbeitsprobe zur Prüfung von KI-Antworten passt gut zu unserem Pilot. Wir würden gern besprechen, wie du neue Abläufe testest und welches Feedback dir dabei hilft.", "Your work sample on reviewing AI responses is relevant to our pilot. We’d like to discuss how you test new workflows and what feedback helps you."],
-  },
-  {
-    name: "Sam Keller",
-    initials: "SK",
-    role: ["Kundenservice", "Customer service"],
-    accent: "peach",
-    summary: ["Bringt Erfahrung mit Kundenanfragen und digitalen Abläufen mit. Eine Arbeitsprobe soll zeigen, wie Sam KI-Entwürfe prüft.", "Has experience with customer inquiries and digital workflows. A work sample would show how Sam reviews AI drafts."],
-    skills: [
-      open("Welche Testfälle würde Sam für einen KI-Antwortentwurf wählen?", "Which test cases would Sam use to review an AI draft?"),
-      open("Welche falschen Zusagen erkennt Sam in der Arbeitsprobe?", "Which incorrect commitments would Sam spot in a work sample?"),
-      evidence("Hat wiederkehrende Fehler in einer Service-Checkliste erfasst.", "Logged recurring errors in a customer-service checklist."),
-      evidence("Hat Kundenanfragen nach Thema und Dringlichkeit zugeteilt.", "Routed customer inquiries by topic and urgency."),
-    ],
-    culture: [
-      evidence("Hat Kundinnen und Kunden über Lieferverzögerungen informiert.", "Kept customers informed about delivery delays."),
-      open("Wie hält Sam Sonderfälle für Kolleginnen und Kollegen fest?", "How does Sam document unusual cases for colleagues?"),
-      open("Wann würde Sam eine unsichere KI-Antwort zur Freigabe weitergeben?", "When would Sam send an uncertain AI response for approval?"),
-      evidence("Hat einen neuen Ablauf getestet und Rückmeldung aus dem Team eingearbeitet.", "Tested a new workflow and incorporated feedback from the team."),
-      evidence("Hat der Kundschaft den nächsten Schritt verständlich erklärt.", "Explained the next step to customers in plain language."),
-    ],
-    invite: ["Deine Erfahrung im Kundenservice ist für unseren Pilot interessant. Wir würden dich gern zu einer kurzen Arbeitsprobe einladen und besprechen, wie du unsichere Antwortentwürfe prüfst.", "Your customer service experience is relevant to our pilot. We’d like to invite you to a short work sample and discuss how you review uncertain draft responses."],
-  },
 ];
 
 function readLocal(key) {
@@ -113,10 +58,7 @@ const staticLabels = [...document.querySelectorAll("[data-en-label]")].map((elem
 }));
 
 function renderCompany() {
-  document.querySelector("#values").innerHTML = values.map(([title, description]) => `
-    <article class="card value-card"><span class="value-mark" aria-hidden="true">✦</span><h3>${translate(title)}</h3><p>${translate(description)}</p></article>
-  `).join("");
-
+  renderCulture();
   const list = document.querySelector("#findings");
   const expanded = new Set([...list.querySelectorAll("[open]")].map((detail) => detail.dataset.finding));
   list.innerHTML = findings.map(([title, description, source, status], index) => `
@@ -127,44 +69,10 @@ function renderCompany() {
   `).join("");
 }
 
-function fitScore(criteria) {
-  return Math.round(100 * criteria.filter((item) => item.supported).length / criteria.length);
-}
-
-function comparisonItems(criteria, titles) {
-  return criteria.map(({ text, supported }, index) => `
-    <li><strong>${translate(titles[index])}</strong><span class="status ${supported ? "good" : ""}">${supported ? translate(["Belegt", "Supported"]) : translate(["Offen", "Open"])}</span><p>${translate(text)}</p></li>
-  `).join("");
-}
-
-function renderProfiles() {
-  const list = document.querySelector("#profiles");
-  const expanded = new Set([...list.querySelectorAll("[open]")].map((detail) => detail.dataset.comparison));
-  list.innerHTML = profiles.map((profile, index) => {
-    const skillKey = index + "-skills";
-    const cultureKey = index + "-culture";
-    return `
-      <article class="card profile">
-        <div class="profile-heading">
-          <span class="avatar ${profile.accent}" aria-hidden="true">${profile.initials}</span>
-          <div><h3>${profile.name}</h3><p class="small muted">${translate(profile.role)}</p></div>
-        </div>
-        <div class="fit-grid">
-          <div class="score"><span>${translate(["Fähigkeiten-Fit", "Skills fit"])}</span><strong>${fitScore(profile.skills)} %</strong></div>
-          <div class="score culture-score"><span>Culture Fit</span><strong>${fitScore(profile.culture)} %</strong></div>
-        </div>
-        <p class="profile-skill">${translate(profile.summary)}</p>
-        <details class="comparison" data-comparison="${skillKey}" ${expanded.has(skillKey) ? "open" : ""}><summary>${translate(["Fähigkeiten im Vergleich", "Compare skills"])}</summary><ul>${comparisonItems(profile.skills, skills)}</ul></details>
-        <details class="comparison" data-comparison="${cultureKey}" ${expanded.has(cultureKey) ? "open" : ""}><summary>${translate(["Die fünf Leitwerte im Vergleich", "Compare the five principles"])}</summary><ul>${comparisonItems(profile.culture, values.map(([title]) => title))}</ul></details>
-        <button class="button outline" type="button" data-invite="${index}">${translate(["Einladung vorbereiten", "Prepare invitation"])}</button>
-      </article>
-    `;
-  }).join("");
-}
-
 function updateView(moveFocus = false) {
   const route = window.location.hash.slice(1);
-  const activeId = views.some((view) => view.id === route) ? route : "start";
+  const activeId = route === "organisation" ? "mitarbeitende" : views.some((view) => view.id === route) ? route : "start";
+  if (route === "organisation") teamMode(true);
   for (const view of views) view.hidden = view.id !== activeId;
   for (const link of navLinks) {
     link.title = link.lastElementChild.textContent;
@@ -179,6 +87,7 @@ function updateView(moveFocus = false) {
     document.querySelector("#main").focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
+  if (activeId === "prozesse") revealRequestedProcess();
 }
 
 function renderLanguage() {
@@ -194,13 +103,19 @@ function renderLanguage() {
   updateView();
 }
 
+initializeCulture();
+initializeHiring();
 initializeOperations();
 renderLanguage();
-languageButton.addEventListener("click", () => {
+if (!cultureProfile) openCultureSetup(false);
+
+function switchLanguage() {
   language = translate(["en", "de"]);
   writeLocal("werkkompass-language", language);
   renderLanguage();
-});
+}
+
+languageButton.addEventListener("click", switchLanguage);
 
 document.querySelector(".skip-link").addEventListener("click", (event) => {
   event.preventDefault();
@@ -229,10 +144,6 @@ document.querySelector("#load-files").addEventListener("click", () => {
   document.querySelector("#with-files").focus();
 });
 
-document.querySelector("#simulate-search").addEventListener("click", () => {
-  document.querySelector("#search-result").hidden = false;
-});
-
 function invitationKey(index) {
   return "werkkompass-invitation-" + language + "-" + index;
 }
@@ -244,10 +155,13 @@ document.querySelector("#profiles").addEventListener("click", (event) => {
   const profile = profiles[selectedProfile];
   document.querySelector("#invitation-title").textContent =
     translate(["Einladung für ", "Invitation for "]) + profile.name;
-  const key = invitationKey(selectedProfile);
+  const key = invitationKey(profile.id);
+  const previousDraft = profile.id === "lea" ? readLocal(invitationKey(0)) : profile.id === "sam" ? readLocal(invitationKey(1)) : null;
   const greeting = translate(["Hallo ", "Hi "]) + profile.name.split(" ")[0] + ",";
   const closing = translate(["Viele Grüße", "Best regards"]) + "\nWerkstatt Nord";
-  message.value = sessionDrafts.get(key) ?? readLocal(key) ?? [greeting, translate(profile.invite), closing].join("\n\n");
+  const role = openings.find((opening) => opening.id === profile.role);
+  const inviteText = translate(["Wir würden dich gern zu einem Gespräch über die ausgeschriebene Stelle einladen: ", "We’d like to invite you to discuss the opening for "]) + translate(role.title) + ".";
+  message.value = sessionDrafts.get(key) ?? readLocal(key) ?? previousDraft ?? [greeting, inviteText, closing].join("\n\n");
   invitationStatus.textContent = "";
   invitation.showModal();
 });
@@ -259,7 +173,7 @@ document.querySelector("#send-invitation").addEventListener("click", () => {
     message.focus();
     return;
   }
-  const key = invitationKey(selectedProfile);
+  const key = invitationKey(profiles[selectedProfile].id);
   sessionDrafts.set(key, message.value);
   writeLocal(key, message.value);
   invitationStatus.textContent = translate(["Entwurf gespeichert.", "Draft saved."]);

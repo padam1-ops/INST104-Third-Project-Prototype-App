@@ -1,47 +1,45 @@
 # Werkkompass
 
-Klickbarer Website-Prototyp für INST104 – *Third Project: You Are A Designer*. Werkstatt Nord ist ein fiktiver Handwerksbetrieb mit zehn Mitarbeitenden.
+Klickbarer Website-Prototyp für INST104 – *Third Project: You Are A Designer*. Werkstatt Nord ist ein fiktiver Handwerksbetrieb mit zehn Mitarbeitenden und 24 erfassten Abläufen in sechs Bereichen.
 
 ## Lokal öffnen
 
-[index.html](index.html) direkt im Browser öffnen. Die Website benötigt weder Installation noch Build oder Backend. **DE ⇄ EN** wechselt die Sprache.
+[index.html](index.html) direkt im Browser öffnen. Die Website benötigt weder Installation noch Build oder Backend. **DE ⇄ EN** wechselt die Sprache, auch im Onboarding.
 
 ## Rundgang
 
-- **Startseite** zeigt die Digitalisierung der Abläufe, die digitale und KI-Kompetenz im Team sowie die kulturelle Selbsteinschätzung. Die Bereichskarten öffnen die gefilterte Prozesslandkarte.
-- **Unternehmen** zeigt den Zweck des Betriebs und fünf kulturelle Leitwerte, inspiriert von John Strelecky.
-- **Prozesse** enthält 24 erfasste Abläufe in sechs Bereichen. Jede Zeile lässt sich für Status, Verantwortlichkeit, KI-Einsatz und nächsten Schritt öffnen. Die simulierten Dateibefunde samt Leerzustand lassen sich separat aufklappen.
-- **Bewerbende** vergleicht zwei fiktive Profile nach fachlichen und kulturellen Kriterien. Einladungen lassen sich als lokale Entwürfe vorbereiten.
-- **Mitarbeitende** öffnet dieselbe Personalakte aus dem Verzeichnis oder aus dem Organigramm. Sie enthält Alter, gegebenenfalls einen separat gepflegten geplanten Austritt, Kompetenzstufen und Kultur-Selbsteinschätzung. Unter **Entwicklung** lassen sich Lernschritte und Workshops terminieren und abhaken.
+- **Einrichtung.** Zweck und fünf eigene Leitwerte eingeben oder Beispieldaten nach Bestätigung übernehmen. Unter **Unternehmen** lassen sich die Angaben später ändern. Für den Vergleich können Leitwerte einmalig einem der fünf Themen zugeordnet werden.
+- **Startseite.** Drei Karten zeigen den Digitalisierungsstand der Abläufe, digitale und KI-Kompetenz sowie die kulturelle Selbsteinschätzung des Teams. Bereichskarten filtern die Prozesslandkarte. **Team ansehen** öffnet das Organigramm. Die Übersicht listet in Arbeit befindliche Prozesse mit den beteiligten Personen und Gründe für bewusst manuelle Abläufe.
+- **Prozesse.** Nach Bereich und Status filtern oder drei verbundene Prozessketten öffnen. Klickbare Schritte führen zum jeweiligen Ablauf. Die Detailansicht zeigt Zuständigkeit, KI-Einsatz, Begründung oder nächsten Schritt.
+- **Bewerbende.** Zwei offene Stellen mit jeweils drei Profilen. Kriterien decken Stellenanforderungen und digitale Fähigkeiten ab. Grundvoraussetzungen sind hervorgehoben. Der Wertevergleich stellt die eigenen Angaben der Bewerbenden dem Unternehmensprofil gegenüber. Im internen Kompetenzaufbau kann man Lernaufgaben und Workshops zuordnen.
+- **Mitarbeitende.** Personalübersicht und Austrittstermine zeigen den Zeitbedarf für Übergaben. Personalakten öffnen sich über Verzeichnis oder Organigramm. Selbsteinschätzungen beantworten konkrete digitale und KI-bezogene Aufgaben mit Ja oder Nein. Entwicklung trennt geplante von vergangenen, erledigten und überfälligen Terminen.
 
-## Kennzahlen
+## Kennzahlen und Status
 
-| Kennzahl | Berechnung und Herkunft |
+| Kennzahl | Berechnung |
 | --- | --- |
-| Prozessdigitalisierung | Einfacher Mittelwert der 24 modellierten Abläufe. Manuell = 0, teildigital = 50, durchgängig digital = 100. Ein Bereichswert berücksichtigt nur dessen Abläufe. |
-| Digital- und KI-Kompetenz | Jeweils eigener Mittelwert der individuellen Selbsteinschätzungen. Die fünf Stufen reichen von 0 % ohne Erfahrung bis 100 % „Kann anleiten“. |
-| Kultur-Fit im Team | Durchschnittlicher Anteil der fünf Leitwerte, die Mitarbeitende in ihrer Selbsteinschätzung auswählen. |
-| Bewerbungs-Fits | Anteil belegter Kriterien. Der Fähigkeiten-Fit verwendet vier Anforderungen des Piloten, der Culture Fit fünf arbeitsbezogene Leitwerte. |
+| Prozessdigitalisierung | Mittelwert der berücksichtigten Abläufe mit 0, 50 oder 100 Punkten für manuell, teildigital und digital. In Bearbeitung behält der Ablauf die Punkte seines aktuellen Stands. Wirtschaftlich derzeit unattraktive und physisch nicht digitalisierbare Schritte sind ausgenommen. |
+| Digitalkompetenz und KI-Kompetenz | Separater Mittelwert aus vier Ja/Nein-Kriterien je Person. Bereits gespeicherte Werte aus der vorherigen Version werden bis zur nächsten Selbsteinschätzung übernommen. |
+| Kultur im Team | Durchschnittlicher Anteil der zugeordneten Unternehmensleitwerte, die Mitarbeitende für sich auswählen. |
+| Fähigkeiten-Fit | Anteil erfüllter Kriterien, je drei zur Stelle und zu digitalen Fähigkeiten. Fehlende Grundvoraussetzungen werden zusätzlich ausgewiesen. |
+| Werteübereinstimmung | Durchschnitt aus ähnlich (100), teilweise ähnlich (50) und Unterschied (0) über die zugeordneten Themen. Die Übereinstimmung ist eine vorgegebene Einordnung der Beispielprofile. Eine freie Texteingabe löst keine automatische Inhaltsanalyse aus. |
 
-Alter und geplanter Austritt stehen in der Personalakte für die Personalplanung. Sie fließen in keine Fit-Berechnung ein. Ein fehlender Austrittstermin bleibt offen. Das Alter ergibt sich aus dem fiktiven Geburtsdatum. Der Prototyp authentifiziert keine Rollen. Änderungen, Lerntermine und Entwürfe bleiben im Speicher des jeweiligen Browsers. Datei- und Profilsuche arbeiten mit vorgegebenen Beispieldaten. Die ausgewerteten Prozesse sind der Umfang des fiktiven Betriebsmodells.
+Austritte bis ein Jahr im Voraus sind als dringend markiert, bis zwei Jahre als Übergabeplanung. Vergangene Austrittsdaten werden zur Prüfung markiert. Alter und Austritt fließen in keine Fit-Berechnung ein. Eingaben und Entwürfe bleiben lokal im Browser. Rollen und Anmeldungen werden im Prototyp nicht geprüft.
 
 ## Designentscheidungen aus INST104
 
-Die aktuelle Pflichtlektüreliste und die Kursfolien dienen als Bezug. Die Beispiele unten zeigen, welche Konzepte sich im Entwurf konkret beobachten lassen.
-
-| Konzept | Umsetzung |
+| Prinzip | Wo es in der Oberfläche sichtbar ist |
 | --- | --- |
-| Information Scent und Information Foraging (Woche 7, *Information Behavior*, S. 20–27, Wilson) | „Prozesse ansehen“ führt zur gesamten Prozesslandkarte. Eine benannte Bereichskarte öffnet direkt die passende Auswahl. „Personalakten ansehen“ und „Workshop planen“ kündigen an, was nach dem Klick kommt. |
-| Affordances, Signifier und Mapping (Norman, Kap. 2 und 4; Wochen 1–3) | Personalzeilen sind echte Buttons mit einem Öffnungszeichen. Pfeile kennzeichnen aufklappbare Prozessdetails. Das Organigramm ordnet Rollen sichtbar den Bereichen zu. |
-| Constraints und bewusst eingesetzte Friction (Norman, Kap. 4–5; Cox et al.; Woche 12) | Kompetenzstufen sind fest vorgegeben. Ein Termin verlangt Datum und Thema. Das Speichern einer Selbsteinschätzung ist ein eigener Schritt. Austrittsplanung bleibt in der Personalakte und wirkt sich auf keinen Fit aus. |
-| Feedback, Gulfs of Execution and Evaluation und Flow (Norman, Kap. 2; Wochen 1 und 6) | Statusmeldungen bestätigen Änderungen. Gespeicherte Stufen erscheinen sofort in der Akte, im Verzeichnis und auf dem Dashboard. Die Akte hat getrennte kurze Wege zu Kompetenzen und Entwicklung. |
-| Storytelling und Datenvisualisierung (Woche 8) | Drei Kennzahlen beantworten unterschiedliche Fragen. Prozentbalken nutzen dieselbe Skala von 0 bis 100. Beschriftungen nennen die Grundlage. Bereich und Einzelprozess sind von der Übersicht aus erreichbar. |
-| Design Justice und Bias (Costanza-Chock, Einleitung und Kap. 1; Montalvo; Woche 13) | Mitarbeitende können ihre Einschätzung selbst angeben. Die Kennzahlen benennen diese Datenbasis. Im Bewerbungsvergleich bleiben offene Kriterien sichtbar und die Personalstammdaten beeinflussen keine Fits. |
-| Iteration, Designmethoden und Root Problems (Cross; Hanington und Martin; Wochen 4–5 und 14) | Die Oberfläche folgt dem überarbeiteten Nutzungsszenario: vom betroffenen Prozess zur fehlenden Kompetenz und zum Lernschritt. Bereiche, Rollen und Verantwortliche machen sichtbar, wo der Betrieb handeln kann. |
+| Information Scent und Mapping (Woche 7, *Information Behavior*; Norman) | **Team ansehen** führt zum Organigramm. Bereichskarten führen zu genau diesem Prozessbereich. Die Schritte einer Prozesskette öffnen die verknüpften Details. |
+| Signifier und Affordance (Norman, Kap. 2 und 4; Wochen 1–3) | Zeilen und Prozessschritte haben sichtbare Öffnungszeichen. Der jeweilige Status erscheint als Text und Farbe. |
+| Constraint und bewusste Friction (Norman, Kap. 4–5; Cox et al.; Woche 12) | Ein Thema kann nur einmal zugeordnet werden. Workshops brauchen Person, Thema und Termin. Eine kurze Bestätigung trennt „Überspringen“ und „Mit Beispieldaten fortfahren“. |
+| Feedback und Flow (Wochen 1 und 6) | Speichern bestätigt die Änderung und aktualisiert Kennzahlen. Fehlt eine Grundvoraussetzung, steht der Hinweis direkt am Profil. |
+| Information und Datenvisualisierung (Woche 8) | Die Startseite zeigt verdichtete Werte auf einer gemeinsamen Skala. Status, Begründung und Zuständigkeit stehen in den Details. |
+| Design Justice und Bias (Costanza-Chock; Montalvo; Woche 13) | Mitarbeitende geben ihre Einschätzung selbst an. Der Wertevergleich legt die Zuordnung und die Zahl verglichener Leitwerte offen. Alter und Austritt bleiben in der Personalplanung. |
 
 ## Bezug zu John Strelecky
 
-In *The Big Five for Life* verbindet Thomas Derale den Zweck eines Unternehmens damit, was Menschen persönlich verwirklichen möchten. Werkstatt Nord überträgt diese Idee in fünf eigene Leitwerte. Die Prozentanzeigen für Team und Bewerbende sind Gestaltungsentscheidungen von Werkkompass.
+In *The Big Five for Life* verbindet Thomas Derale den Zweck eines Unternehmens damit, was Menschen persönlich verwirklichen möchten. Werkkompass überträgt diese Idee auf frei formulierbare betriebliche Leitwerte und auf die Frage, inwiefern die eigenen Werte der Bewerbenden dazu passen.
 
 - [The Big Five for Life – dtv](https://www.dtv.de/buch/the-big-five-for-life)
 - [John Strelecky über Zweck und Big Five for Life](https://www.johnstrelecky.com/life-decisions/)

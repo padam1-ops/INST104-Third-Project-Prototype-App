@@ -293,3 +293,82 @@ select, input[type="date"], input[type="text"] { width: 100%; min-height: 40px; 
   .metric, .area-card { padding: 13px; }
   .org-root { max-width: none; }
 }
+
+/* First-run company profile */
+.setup-dialog { width: min(790px, calc(100% - 26px)); }
+.setup-dialog .dialog-top { align-items: start; margin-bottom: 8px; }
+.setup-dialog .dialog-top .dialog-actions { margin: 0; justify-content: end; flex-shrink: 0; }
+.setup-language { border-color: #8aa497; background: var(--soft); color: var(--forest); }
+.setup-language:hover { background: #d7e7d9; }
+.setup-purpose { display: grid; gap: 4px; margin-top: 14px; font-weight: 650; }
+.setup-values { display: grid; gap: 9px; margin: 14px 0; }
+.setup-value { min-width: 0; display: grid; grid-template-columns: 1fr minmax(155px, .7fr); gap: 6px 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; }
+.setup-value legend, .setup-value label { font-size: .88rem; font-weight: 650; }
+.setup-value label { display: grid; align-content: start; gap: 3px; min-width: 0; }
+.setup-description { grid-column: 1 / -1; }
+.setup-notice { margin-top: 14px; background: #fff4df; border: 1px solid #e1c493; border-radius: 8px; padding: 12px; color: #63430e; }
+.setup-notice .dialog-actions { margin-top: 10px; }
+
+/* Operational focus and process connections */
+.status.attention { color: #842d35; background: #f9e2e3; }
+.status.caution { color: #694413; background: #f7e9d7; }
+.status.info { color: #244d69; background: #e1edf7; }
+.meter[data-tone="info"] span { background: #487a9a; }
+.meter[data-tone="caution"] span { background: #a36828; }
+#dashboard-focus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.focus-panel h2 { font-size: 1.25rem; margin-bottom: 7px; }
+.focus-panel ul, .internal-grid ul { list-style: none; padding: 0; margin: 0; }
+.focus-panel li, .internal-grid li { padding: 7px 0; }
+.focus-panel li + li, .internal-grid li + li { border-top: 1px solid var(--line); }
+.focus-panel li a, .link-button { color: var(--teal); font-weight: 650; text-underline-offset: .18em; }
+.focus-panel li p { margin-top: 4px; }
+.link-button { padding: 0; background: none; border: 0; text-decoration: underline; text-align: left; }
+.process-controls { display: flex; flex-wrap: wrap; gap: 7px 12px; }
+.section-toggle { width: fit-content; margin-top: 12px; }
+.process-flow { display: grid; gap: 12px; margin-top: 12px; }
+.flow-chain ol { display: flex; flex-wrap: wrap; align-items: stretch; gap: 15px; margin: 12px 0 0; padding: 0; list-style: none; }
+.flow-chain li { display: flex; position: relative; flex: 1 1 110px; max-width: 185px; }
+.flow-chain li + li::before { content: "›"; color: var(--teal); position: absolute; left: -12px; top: 50%; transform: translateY(-50%); font-weight: 750; }
+.flow-chain a { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 8px; text-decoration: none; border: 1px solid var(--line); border-radius: 8px; }
+.flow-chain a:hover { border-color: #80a391; background: #fafff9; }
+.flow-chain .status { font-size: .74rem; }
+
+/* Role comparison and development */
+.opening-panel { display: grid; gap: 10px; }
+.opening-panel .filter { width: min(100%, 560px); align-items: start; }
+.opening-panel .filter span { flex-shrink: 0; padding-top: 7px; }
+.opening-panel details, .comparison > details { margin-top: 7px; }
+.opening-panel ul { padding-left: 22px; margin-bottom: 0; }
+.hiring-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.internal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.internal-grid li > span { display: block; }
+.internal-grid .button { margin-top: 8px; }
+.assignment-card, .people-summary { margin: 12px 0; }
+.people-summary .status { margin-left: 4px; }
+.capability-grid { display: grid; gap: 9px; margin: 9px 0; }
+.capability-group { min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px 8px; }
+.capability-group legend { padding: 0 4px; font-weight: 650; }
+.capability-group label { display: grid; grid-template-columns: minmax(0, 1fr) 80px; gap: 8px; align-items: center; padding: 4px 0; font-size: .9rem; }
+.capability-group select { min-height: 34px; padding-block: 3px; }
+.capability-group .status { font-size: .75rem; margin-left: 3px; }
+.plan-group + .plan-group { margin-top: 14px; }
+.plan-group h3 { margin: 6px 0; }
+.plan-row > .status { margin-left: 0; }
+
+@media (max-width: 1180px) {
+  .hiring-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  #dashboard-focus, .hiring-grid, .internal-grid { grid-template-columns: 1fr; }
+  .flow-chain ol { flex-direction: column; }
+  .flow-chain li { flex: auto; max-width: none; }
+  .flow-chain li + li::before { content: "↓"; left: 12px; top: -8px; }
+}
+@media (max-width: 520px) {
+  .setup-dialog .dialog-top { flex-direction: column; }
+  .setup-value, .opening-panel .filter { grid-template-columns: 1fr; }
+  .opening-panel .filter { display: grid; }
+  .setup-description { grid-column: auto; }
+}
+.capability-group select[data-answer="yes"] { background: #edf6ed; border-color: #86a98a; }
+.capability-group select[data-answer="no"] { background: #fbefef; border-color: #bf9296; }
