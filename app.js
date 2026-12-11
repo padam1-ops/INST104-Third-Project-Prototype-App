@@ -190,9 +190,11 @@ function renderLanguage() {
   document.querySelector("#target-language").textContent = translate(["EN", "DE"]);
   renderCompany();
   renderProfiles();
+  renderOperations();
   updateView();
 }
 
+initializeOperations();
 renderLanguage();
 languageButton.addEventListener("click", () => {
   language = translate(["en", "de"]);
