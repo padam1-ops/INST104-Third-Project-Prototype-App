@@ -1,4 +1,4 @@
-# TeamCompass
+# DigiTeamCompass (DTC)
 
 Klickbarer Website-Prototyp für INST104 – *Third Project: You Are A Designer*. Northline Works ist ein fiktiver Handwerksbetrieb mit zehn Mitarbeitenden und 24 erfassten Abläufen in sechs Bereichen.
 
@@ -39,7 +39,7 @@ Austritte bis ein Jahr im Voraus sind als dringend markiert, bis zwei Jahre als 
 
 ## Bezug zu John Strelecky
 
-In *The Big Five for Life* verbindet Thomas Derale den Zweck eines Unternehmens damit, was Menschen persönlich verwirklichen möchten. TeamCompass überträgt diese Idee auf frei formulierbare betriebliche Leitwerte und auf die Frage, inwiefern die eigenen Werte der Bewerbenden dazu passen.
+In *The Big Five for Life* verbindet Thomas Derale den Zweck eines Unternehmens damit, was Menschen persönlich verwirklichen möchten. DigiTeamCompass überträgt diese Idee auf frei formulierbare betriebliche Leitwerte und auf die Frage, inwiefern die eigenen Werte der Bewerbenden dazu passen.
 
 - [The Big Five for Life – dtv](https://www.dtv.de/buch/the-big-five-for-life)
 - [John Strelecky über Zweck und Big Five for Life](https://www.johnstrelecky.com/life-decisions/)

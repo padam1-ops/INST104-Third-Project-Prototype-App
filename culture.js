@@ -364,7 +364,7 @@ function saveCulture(profile) {
 
 function renderCulture() {
   const name = companyName();
-  document.title = "TeamCompass · " + name;
+  document.title = "DigiTeamCompass · " + name;
   for (const label of document.querySelectorAll("[data-company-name]")) label.textContent = name;
   get("workspace-initials").textContent = name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
   const count = workspaceEmployees().length;
