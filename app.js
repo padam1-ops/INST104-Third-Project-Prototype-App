@@ -73,7 +73,7 @@ function updateView(moveFocus = false) {
   const route = window.location.hash.slice(1);
   const peopleRoutes = { mitarbeitende: "overview", personalakten: "directory", organisation: "org" };
   const peopleView = peopleRoutes[route];
-  const activeId = route === "grundlagen" ? "unternehmen" : peopleView ? "mitarbeitende" : views.some((view) => view.id === route) ? route : "start";
+  const activeId = peopleView ? "mitarbeitende" : views.some((view) => view.id === route) ? route : "start";
   if (peopleView) teamMode(peopleView);
   for (const view of views) view.hidden = view.id !== activeId;
   for (const link of navLinks) {
@@ -91,11 +91,11 @@ function updateView(moveFocus = false) {
     window.scrollTo(0, 0);
   }
   if (activeId === "prozesse") revealRequestedProcess();
-  if (moveFocus && route === "grundlagen") get("digital-foundations").scrollIntoView({ block: "start" });
 }
 
 function renderLanguage() {
   document.documentElement.lang = language;
+  get("progress-note").placeholder = translate(["Zum Beispiel Antwortentwürfe in einem Workshop getestet.", "For example, tested response drafts in a workshop."]);
   for (const { element, text } of staticTexts) element.textContent = translate(text);
   for (const { element, text } of staticLabels) element.setAttribute("aria-label", translate(text));
   languageButton.setAttribute("aria-label", translate(["Auf Englisch wechseln", "Switch to German"]));

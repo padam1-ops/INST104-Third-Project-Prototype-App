@@ -8,18 +8,19 @@ Klickbarer Website-Prototyp für INST104 – *Third Project: You Are A Designer*
 
 ## Rundgang
 
-- **Einrichtung.** Vier Schritte erfassen Firmennamen, Zweck und fünf Leitwerte, Prozesse und Mitarbeitende. Pro Schritt lassen sich eigene Eingaben oder Beispieldaten verwenden. Eigene Prozesse erscheinen in Eingabereihenfolge auch als Prozesskette. Unter **Company** lässt sich jeder Leitwert über seine Karte bearbeiten. Neben fünf vorgegebenen Themen lässt sich ein eigenes Vergleichsthema eintragen. Bei Beispielen ohne passendes Thema erscheint das als unverglichen.
+- **Einrichtung.** Fünf Schritte erfassen Firmennamen, Zweck und fünf Leitwerte, den Digitalisierungsstand, Prozesse und Mitarbeitende. Pro Schritt lassen sich eigene Eingaben oder Beispieldaten verwenden. Eigene Prozesse erscheinen in Eingabereihenfolge auch als Prozesskette. Unter **Company** lässt sich jeder Leitwert über seine Karte bearbeiten. Neben fünf vorgegebenen Themen lässt sich ein eigenes Vergleichsthema eintragen. Bei Beispielen ohne passendes Thema erscheint das als unverglichen.
 - **Startseite.** Vier Kennzahlen unterscheiden digitale Grundlagen, Prozessdigitalisierung, digitale und KI-Kompetenz und die kulturelle Selbsteinschätzung des Teams. Dazu kommen laufende und geplante Workshops sowie Verbesserungen aus gespeicherten Selbsteinschätzungen.
-- **Company.** Firmenname, Zweck und Leitwerte bleiben bearbeitbar. Die Checkliste **Digital foundations** enthält sechs Voraussetzungen wie gemeinsame Dateiablage, Zugriffsrechte, Datensicherung und Regeln für KI. Der Haken dokumentiert die eigene Einschätzung.
+- **Company.** Firmenname, Zweck und Leitwerte bleiben bearbeitbar.
+- **Digital Foundations.** Eine Unterseite von **Company** neben **Processes**. Der gleiche Stand wird im Onboarding vor den Prozessen erfasst. Neun Einschätzungen beschreiben unter anderem Papierarbeit, lokale oder gemeinsame Dateiablage, Teams oder ähnliche Werkzeuge, KI-Nutzung und Automatisierung. Unbekannte Bereiche können offen bleiben.
 - **Prozesse.** Die Karte lässt sich filtern und zeigt verknüpfte Abläufe. Prozessname, Bereich, Digitalisierungsstand und Begründung lassen sich nachträglich ändern. Teamideen können aus einer Personalakte oder der Prozessansicht vorgeschlagen und in die Karte übernommen werden. Initiative und Verantwortung werden getrennt gezeigt.
 - **Bewerbende.** Eigene Stellen mit beruflichen und digitalen Anforderungen, Muss-Kriterien und erwarteten Werten anlegen. Bewerbungen manuell erfassen und bearbeiten oder pro eigener Stelle zwei gekennzeichnete Beispielprofile laden. Stellen können lokal bearbeitet werden. Es werden keine Anzeigen veröffentlicht oder Profile von Plattformen geladen.
-- **People.** Übersicht, Personalakten und Organigramm sind getrennt. Name, Rolle, Bereich und optionale Geburts- und Austrittsdaten bleiben bearbeitbar. Unter **Progress** zeigt die Personalakte den Verlauf für Digital-, KI- und Werte-Selbsteinschätzung. Unter **Development** lassen sich Workshops als laufend oder abgeschlossen markieren.
+- **People.** Übersicht, Personalakten und Organigramm sind getrennt. Name, Rolle, Bereich und optionale Geburts- und Austrittsdaten bleiben bearbeitbar. Unter **Progress** zeigt die Personalakte den Verlauf für Digital-, KI- und Werte-Selbsteinschätzung, konkrete Änderungen, eigene Kurznotizen und zuletzt abgeschlossene Lernaktivitäten. Unter **Development** lassen sich Workshops als laufend oder abgeschlossen markieren.
 
 ## Kennzahlen und Status
 
 | Kennzahl | Berechnung |
 | --- | --- |
-| Digitale Grundlagen | Anteil der sechs abgehakten technischen und organisatorischen Voraussetzungen. |
+| Digitale Grundlagen | Mittelwert der erfassten Bereiche mit 0, 50 oder 100 Punkten pro Stufe. Offene Angaben zählen nicht mit. Die App zeigt daneben, wie viele der neun Bereiche erfasst sind. |
 | Prozessdigitalisierung | Mittelwert der berücksichtigten Abläufe mit 0, 50 oder 100 Punkten für manuell, teildigital und digital. In Bearbeitung behält der Ablauf die Punkte seines aktuellen Stands. Wirtschaftlich derzeit unattraktive und physisch nicht digitalisierbare Schritte sind ausgenommen. |
 | Digitalkompetenz und KI-Kompetenz | Separater Mittelwert aus vier Ja/Nein-Kriterien je Person. Bereits gespeicherte Werte aus der vorherigen Version werden bis zur nächsten Selbsteinschätzung übernommen. |
 | Kultur im Team | Durchschnittlicher Anteil der zugeordneten Unternehmensleitwerte, die Mitarbeitende für sich auswählen. |

@@ -191,8 +191,8 @@ function renderDashboard() {
     { href: "#personalakten", label: ["Personalakten ansehen", "View personnel files"] },
   ) + metric(
     ["Digitale Grundlagen", "Digital foundations"], foundationScore(),
-    [`${foundationSelection().length}/${foundationItems.length} Voraussetzungen erfüllt`, `${foundationSelection().length}/${foundationItems.length} prerequisites in place`],
-    { href: "#grundlagen", label: ["Checkliste ansehen", "View checklist"] },
+    [`${foundationCoverage()}/${foundationItems.length} Bereiche erfasst`, `${foundationCoverage()}/${foundationItems.length} areas assessed`],
+    { href: "#grundlagen", label: ["Digitalisierungsstand ansehen", "View digitization baseline"] },
   ) + metric(
     ["Kultur-Fit im Team", "Team culture fit"], cultureScore,
     [`Selbsteinschätzung · ${matched.length}/5 zugeordnete Leitwerte`, `Self-assessment · ${matched.length}/5 mapped values`],
@@ -388,6 +388,7 @@ function openEmployee(employee, trigger = document.activeElement) {
   renderEmployeeFacts(record);
   renderCapabilities(record);
   renderCompetenceHistory(record);
+  get("progress-note").value = "";
   const matched = matchingCompanyValues();
   get("culture-checks").innerHTML = matched.map((entry) =>
     `<label><input type="checkbox" value="${escapeText(themeKey(entry))}" ${record.culture.includes(themeKey(entry)) ? "checked" : ""}> ${escapeText(cultureText(entry.title))}</label>`
@@ -468,7 +469,8 @@ function initializeOperations() {
       digital: 25 * capabilities.digital.filter(Boolean).length,
       ai: 25 * capabilities.ai.filter(Boolean).length,
       culture: [...previous, ...[...get("culture-checks").querySelectorAll("input:checked")].map((check) => check.value.startsWith("custom:") ? check.value : Number(check.value))],
-    });
+    }, get("progress-note").value.trim());
+    get("progress-note").value = "";
     renderEmployeeFacts(employeeRecord(activeEmployee));
     renderDashboard();
     renderTeam();

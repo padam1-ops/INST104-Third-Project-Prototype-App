@@ -411,10 +411,8 @@ select, input[type="date"], input[type="text"] { width: 100%; min-height: 40px; 
 .requirement-field + .requirement-field { border-top: 1px solid var(--line); padding-top: 7px; }
 .inline-check { display: flex; gap: 6px; align-items: center; font-size: .85rem; }
 .foundation-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
-.foundation-item { display: flex; gap: 9px; align-items: start; padding: 9px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.foundation-item { display: grid; grid-template-rows: 1fr auto; align-items: start; gap: 8px; padding: 9px; border: 1px solid var(--line); border-radius: 8px; }
 .foundation-item:hover { border-color: #80a391; }
-.foundation-item:has(input:checked) { background: var(--soft); }
-.foundation-item input { margin-top: 4px; }
 .foundation-item span span { display: block; }
 .idea-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding-top: 9px; }
 .idea-row + .idea-row { margin-top: 9px; border-top: 1px solid var(--line); }
@@ -434,3 +432,19 @@ select, input[type="date"], input[type="text"] { width: 100%; min-height: 40px; 
   .idea-row { flex-direction: column; align-items: start; }
   .record-switch { flex-wrap: wrap; }
 }
+
+.setup-progress { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.foundation-overview .section-heading { align-items: center; }
+#foundations-score { font-size: clamp(1.6rem, 3vw, 2.35rem); white-space: nowrap; }
+.setup-dialog .foundation-item { margin: 0; font-weight: 400; }
+.foundation-item select { font-size: .9rem; }
+.foundation-item[data-level="1"] { border-left: 3px solid #5484a3; }
+.foundation-item[data-level="2"] { border-left: 3px solid #497b64; }
+.foundation-item[data-level="0"] { border-left: 3px solid #a36828; }
+.assessment-note { display: grid; gap: 4px; margin: 12px 0 9px; font-weight: 650; font-size: .9rem; }
+.assessment-note textarea { font-weight: 400; }
+.assessment-detail { background: var(--paper); padding: 8px 10px; border-radius: 8px; margin: 5px 0 9px; font-size: .9rem; }
+.assessment-detail p span { display: block; overflow-wrap: anywhere; }
+.assessment-detail ul, .progress-activities ul { padding-left: 20px; margin: 4px 0; }
+.assessment-detail li + li { margin-top: 4px; }
+.progress-activities { margin-top: 13px; }

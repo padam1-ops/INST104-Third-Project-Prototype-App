@@ -1,12 +1,17 @@
 const workspaceToolsKey = "digiteamcompass-workspace-tools";
 const foundationItems = [
-  { id: "files", title: ["Gemeinsame Dateiablage", "Shared file storage"], detail: ["Teamordner mit nachvollziehbarer Struktur und aktueller Version.", "A shared folder with a consistent structure and current document versions."] },
-  { id: "access", title: ["Konten und Zugriffsrechte", "Accounts and access"], detail: ["Persönliche Konten und Rechte nach Rolle.", "Named accounts and permissions based on role."] },
-  { id: "backup", title: ["Datensicherung und Wiederherstellung", "Backup and recovery"], detail: ["Regelmäßige Sicherung und erprobte Wiederherstellung.", "Regular backups and a tested recovery procedure."] },
-  { id: "directory", title: ["Gemeinsamer Kalender und Kanäle", "Shared calendar and channels"], detail: ["Termine und zuständige Personen sind zentral auffindbar.", "Appointments and responsible people are easy to find."] },
-  { id: "security", title: ["Sicherheitsgrundlagen", "Security basics"], detail: ["Mehr-Faktor-Anmeldung und ein klarer Meldeweg für Vorfälle.", "Multi-factor sign-in and a clear way to report incidents."] },
-  { id: "guidelines", title: ["Regeln für Daten und KI", "Data and AI guidelines"], detail: ["Das Team kennt die Regeln für sensible Daten und die Freigabe von KI-Ausgaben.", "The team knows how to handle sensitive data and approve AI outputs."] },
+  { id: "paper", title: ["Papier oder digital", "Paper or digital"], detail: ["Wie erfasst und bearbeitet ihr die tägliche Arbeit?", "How do you record and handle everyday work?"], levels: [["Überwiegend Papier", "Mostly paper"], ["Papier und digitale Unterlagen", "A mix of paper and digital records"], ["Standardmäßig digital", "Digital by default"]] },
+  { id: "files", title: ["Dateiablage", "File storage"], detail: ["Wo liegen die Unterlagen, die das Team braucht?", "Where does the team keep the documents it needs?"], levels: [["Offline oder nur auf einzelnen Geräten", "Offline or on individual devices only"], ["Teils lokal, teils im gemeinsamen Ordner", "Some local files and some shared storage"], ["Gemeinsame Dateiablage mit klarer Struktur", "Structured shared storage"]] },
+  { id: "directory", title: ["Zusammenarbeit", "Team collaboration"], detail: ["Wie organisiert ihr Gespräche, Termine und gemeinsame Dateien?", "How do you organize discussions, appointments and shared files?"], levels: [["Vor Ort, per Telefon oder E-Mail", "In person, by phone or by email"], ["Einzelne Teams nutzen eine Team-App", "Some teams use a collaboration app"], ["Teams, Slack oder ähnlich als gemeinsamer Arbeitsraum", "Teams, Slack or similar as a shared workspace"]] },
+  { id: "ai", title: ["KI im Arbeitsalltag", "AI use"], detail: ["Welche Erfahrung hat das Team mit KI-Werkzeugen?", "What experience does the team have with AI tools?"], levels: [["Noch keine KI verwendet", "No AI use yet"], ["Einzelne Tests oder ein Pilot", "Individual experiments or a pilot"], ["Regelmäßige Nutzung in klaren Aufgaben", "Regular use for defined tasks"]] },
+  { id: "automation", title: ["Automatisierungen", "Automation"], detail: ["Welche wiederkehrenden Aufgaben laufen automatisch?", "Which recurring tasks run automatically?"], levels: [["Alles wird manuell angestoßen", "Every task is started manually"], ["Einzelne Regeln, Erinnerungen oder Übertragungen", "Some rules, reminders or transfers"], ["Wiederkehrende Aufgaben laufen zuverlässig automatisch", "Recurring tasks run reliably without manual steps"]] },
+  { id: "access", title: ["Konten und Zugriffsrechte", "Accounts and access"], detail: ["Wer kann auf gemeinsame Werkzeuge und Daten zugreifen?", "Who can access shared tools and data?"], levels: [["Keine festen Zugriffsregeln", "No defined access rules"], ["Einzelne Bereiche haben geregelte Zugänge", "Some teams have defined access"], ["Persönliche Konten und Rechte nach Rolle", "Named accounts and role-based access"]] },
+  { id: "backup", title: ["Datensicherung", "Backups and recovery"], detail: ["Wie schützt ihr Unterlagen vor Verlust?", "How do you protect records from loss?"], levels: [["Keine geregelte Sicherung", "No regular backups"], ["Sicherung vorhanden, Wiederherstellung ungeprüft", "Backups exist, recovery is untested"], ["Regelmäßige Sicherung und getestete Wiederherstellung", "Regular backups and tested recovery"]] },
+  { id: "security", title: ["Sicherheitsgrundlagen", "Security basics"], detail: ["Wie schützt ihr Anmeldungen und meldet Vorfälle?", "How do you secure sign-ins and report incidents?"], levels: [["Keine gemeinsamen Standards", "No common standards"], ["Einige Konten sind zusätzlich geschützt", "Some accounts have extra protection"], ["Mehr-Faktor-Anmeldung und klarer Meldeweg", "Multi-factor sign-in and a clear reporting process"]] },
+  { id: "guidelines", title: ["Regeln für Daten und KI", "Data and AI guidelines"], detail: ["Was darf in Werkzeuge eingegeben werden und wer gibt Ergebnisse frei?", "What can go into tools, and who approves results?"], levels: [["Keine vereinbarten Regeln", "No agreed guidelines"], ["Einzelne Absprachen im Team", "Some informal team agreements"], ["Bekannte Regeln für Daten und Freigaben", "Established rules for data and approvals"]] },
 ];
+const sampleFoundationLevels = { paper: 1, files: 1, directory: 2, ai: 1, automation: 1, access: 2, backup: 2, security: 0, guidelines: 1 };
+const legacyFoundationIDs = ["files", "access", "backup", "directory", "security", "guidelines"];
 let workspaceTools = { people: [], processes: {}, proposals: [] };
 let workspaceEditor;
 
@@ -130,13 +135,15 @@ function initializeWorkspaceTools() {
   get("foundations-checklist").addEventListener("change", (event) => {
     const field = event.target;
     if (!field.matches("[data-foundation]")) return;
-    const checked = new Set(foundationSelection());
-    if (field.checked) checked.add(field.dataset.foundation);
-    else checked.delete(field.dataset.foundation);
-    workspaceTools.foundations = [...checked];
+    workspaceTools.foundationLevels = readFoundationEditor(get("foundations-checklist"));
+    field.closest(".foundation-item").dataset.level = field.value || "unknown";
     updateWorkspaceTools();
+    updateFoundationsSummary();
     renderDashboard();
-    get("foundations-score").textContent = foundationScore() + " %";
+    get("foundations-status").textContent = translate(["Digitalisierungsstand gespeichert.", "Digitization baseline saved."]);
+  });
+  get("setup-foundations").addEventListener("change", (event) => {
+    if (event.target.matches("[data-foundation]")) event.target.closest(".foundation-item").dataset.level = event.target.value || "unknown";
   });
   get("process-map").addEventListener("click", (event) => {
     const button = event.target.closest("[data-edit-process]");
@@ -164,20 +171,67 @@ function initializeWorkspaceTools() {
   });
 }
 
-function foundationSelection() {
-  return workspaceTools.foundations ?? (!workspaceProfile?.processes ? ["files", "access", "backup", "directory"] : []);
+function foundationLevels() {
+  if (workspaceTools.foundationLevels) return workspaceTools.foundationLevels;
+  if (workspaceProfile?.foundationLevels) return workspaceProfile.foundationLevels;
+  if (Array.isArray(workspaceTools.foundations)) {
+    return Object.fromEntries(legacyFoundationIDs.map((id) => [id, workspaceTools.foundations.includes(id) ? 2 : 0]));
+  }
+  return workspaceProfile?.processes ? {} : sampleFoundationLevels;
 }
-function foundationScore() {
-  return Math.round(100 * foundationSelection().length / foundationItems.length);
+function foundationCoverage(levels = foundationLevels()) {
+  return foundationItems.filter(({ id }) => Number.isFinite(levels[id])).length;
+}
+function foundationScore(levels = foundationLevels()) {
+  return mean(foundationItems.flatMap(({ id }) => Number.isFinite(levels[id]) ? [50 * levels[id]] : []));
+}
+function renderFoundationEditor(container, levels) {
+  container.innerHTML = foundationItems.map(({ id, title, detail, levels: choices }) => {
+    const level = levels[id];
+    return `<label class="foundation-item" data-level="${level ?? "unknown"}">
+      <span><strong>${translate(title)}</strong><span class="small muted">${translate(detail)}</span></span>
+      <select data-foundation="${id}" aria-label="${translate(title)}">
+        <option value="">${translate(["Noch nicht erfasst", "Not assessed"])}</option>
+        ${choices.map((choice, index) => `<option value="${index}" ${index === level ? "selected" : ""}>${translate(choice)}</option>`).join("")}
+      </select>
+    </label>`;
+  }).join("");
+}
+function readFoundationEditor(container) {
+  return Object.fromEntries([...container.querySelectorAll("[data-foundation]")].flatMap((field) =>
+    field.value === "" ? [] : [[field.dataset.foundation, Number(field.value)]],
+  ));
+}
+function updateFoundationsSummary() {
+  const assessed = foundationCoverage();
+  const total = foundationItems.length;
+  get("foundations-score").textContent = percentLabel(foundationScore());
+  get("foundations-coverage").textContent = translate([
+    `${assessed} von ${total} Bereichen erfasst. Die Prozentzahl bezieht sich auf die erfassten Bereiche.`,
+    `${assessed} of ${total} areas assessed. The percentage is based on assessed areas.`,
+  ]);
 }
 function renderFoundations() {
-  get("foundations-score").textContent = foundationScore() + " %";
-  const checked = foundationSelection();
-  get("foundations-checklist").innerHTML = foundationItems.map(({ id, title, detail }) => `
-    <label class="foundation-item"><input type="checkbox" data-foundation="${id}" ${checked.includes(id) ? "checked" : ""}>
-    <span><strong>${translate(title)}</strong><span class="small muted">${translate(detail)}</span></span></label>`).join("");
+  renderFoundationEditor(get("foundations-checklist"), foundationLevels());
+  updateFoundationsSummary();
 }
 
+function assessmentChanges(record, changes, initial) {
+  const skillChanges = capabilityGroups.flatMap((group) => {
+    const previous = record.capabilities?.[group.key] ?? group.criteria.map((_, index) =>
+      Number.isFinite(record[group.key]) ? index * 25 < record[group.key] : null);
+    return group.criteria.flatMap((label, index) => {
+      const result = changes.capabilities[group.key][index];
+      return (initial && !result) || previous[index] === result ? [] : [{ group: group.key, label, result }];
+    });
+  });
+  const valueChanges = matchingCompanyValues().flatMap((entry) => {
+    const oldValue = record.culture.includes(themeKey(entry));
+    const result = changes.culture.includes(themeKey(entry));
+    return oldValue === result ? [] : [{ group: "culture", label: entry.title, result }];
+  });
+  return [...skillChanges, ...valueChanges];
+}
 function processInitiator(id) {
   if (!id || id === "management") return translate(["Geschäftsführung", "Management"]);
   return workspaceEmployees().find((person) => person.id === id)?.name ?? translate(["Offen", "Unassigned"]);
@@ -217,29 +271,51 @@ function abilitySnapshot(record) {
 const trackedAbilities = [
   ["digital", ["Digital", "Digital"]], ["ai", ["KI", "AI"]], ["culture", ["Werte", "Values"]],
 ];
-function saveSelfAssessment(changes) {
+function saveSelfAssessment(changes, note) {
   const record = employeeRecord(activeEmployee);
   const history = [...(record.assessments ?? [])];
   const current = abilitySnapshot({ ...record, ...changes });
   const baseline = abilitySnapshot(record);
-  if (!history.length && Number.isFinite(baseline.digital)) history.push({ at: null, ...baseline });
+  const initial = !Number.isFinite(baseline.digital) && !Number.isFinite(baseline.ai);
+  if (!history.length && !initial) history.push({ at: null, ...baseline });
+  const updates = assessmentChanges(record, changes, initial);
   const last = history.at(-1);
-  if (!last || trackedAbilities.some(([key]) => last[key] !== current[key])) history.push({ at: new Date().toISOString(), ...current });
+  if (!last || note || updates.length || trackedAbilities.some(([key]) => last[key] !== current[key])) {
+    history.push({ at: new Date().toISOString(), ...current, note, changes: updates });
+  }
   saveEmployee({ ...changes, assessments: history });
 }
 function displayMoment(value) {
   return new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
+function renderAssessmentDetails(snapshot) {
+  if (!snapshot.note && !snapshot.changes?.length) return "";
+  return `<div class="assessment-detail">
+    ${snapshot.note ? `<p><strong>${translate(["Was wurde gemacht?", "What was done?"])}</strong><span>${escapeText(snapshot.note)}</span></p>` : ""}
+    ${snapshot.changes?.length ? `<ul>${snapshot.changes.map(({ group, label, result }) => {
+      const heading = trackedAbilities.find(([key]) => key === group)[1];
+      const state = group === "culture"
+        ? result ? ["Ausgewählt", "Selected"] : ["Abgewählt", "Deselected"]
+        : result ? ["Selbstständig", "Can do independently"] : ["Noch nicht selbstständig", "Not yet independent"];
+      return `<li><span class="status ${result ? "good" : "caution"}">${translate(state)}</span> <strong>${translate(heading)}</strong> · ${escapeText(cultureText(label))}</li>`;
+    }).join("")}</ul>` : ""}
+  </div>`;
+}
 function renderCompetenceHistory(record) {
   const snapshots = record.assessments ?? [];
   const current = abilitySnapshot(record);
+  const completed = record.plans.filter((plan) => plan.completed)
+    .sort((a, b) => (b.completedAt ?? b.date).localeCompare(a.completedAt ?? a.date)).slice(0, 3);
   get("progress-panel").innerHTML = `<h3>${translate(["Kompetenzverlauf", "Competency progress"])}</h3>
-    <p class="small muted">${translate(["Gespeicherte Selbsteinschätzungen. Werte beziehen sich auf die dann geltenden Leitwerte.", "Saved self-assessments. Values reflect the company principles at the time."])}</p>
+    <p class="small muted">${translate(["Gespeicherte Selbsteinschätzungen und konkrete Änderungen.", "Saved self-assessments and specific changes."])}</p>
     <div class="history-row history-labels"><span></span>${trackedAbilities.map(([, label]) => `<strong>${translate(label)}</strong>`).join("")}</div>
-    ${[{ ...current, at: null, current: true }, ...snapshots.slice().reverse()].map((snapshot) => `<div class="history-row">
+    ${[{ ...current, at: null, current: true }, ...snapshots.slice().reverse()].map((snapshot) => `<div class="assessment-entry"><div class="history-row">
       <strong>${snapshot.current ? translate(["Aktuell", "Current"]) : snapshot.at ? displayMoment(snapshot.at) : translate(["Ausgangsstand", "Baseline"])}</strong>
-      ${trackedAbilities.map(([key]) => `<div>${percentLabel(snapshot[key])}${Number.isFinite(snapshot[key]) ? meter(snapshot[key]) : ""}</div>`).join("")}</div>`).join("")}
-    ${snapshots.length ? "" : `<p class="small muted">${translate(["Noch keine Änderungen gespeichert.", "No changes recorded yet."])}</p>`}`;
+      ${trackedAbilities.map(([key]) => `<div>${percentLabel(snapshot[key])}${Number.isFinite(snapshot[key]) ? meter(snapshot[key]) : ""}</div>`).join("")}</div>
+      ${renderAssessmentDetails(snapshot)}</div>`).join("")}
+    ${snapshots.length ? "" : `<p class="small muted">${translate(["Noch keine Änderungen gespeichert.", "No changes recorded yet."])}</p>`}
+    ${completed.length ? `<div class="progress-activities"><h3>${translate(["Abgeschlossene Lernaktivitäten", "Completed learning activities"])}</h3>
+      <ul>${completed.map((plan) => `<li>${escapeText(cultureText(plan.topic))} <span class="small muted">· ${plan.completedAt ? displayMoment(plan.completedAt) : displayDate(plan.date)}</span></li>`).join("")}</ul></div>` : ""}`;
 }
 
 function renderTeamActivity() {

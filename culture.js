@@ -13,6 +13,7 @@ const workspaceStorageKey = "teamcompass-workspace";
 const setupScreens = [
   { id: "setup-company-step", title: ["Unternehmensname", "Company name"], intro: ["Wie soll dein Arbeitsbereich heißen?", "What should your workspace be called?"], sample: ["Northline Works als Firmennamen übernehmen?", "Use Northline Works as your company name?"] },
   { id: "setup-culture-step", title: ["Big Five for Life", "Big Five for Life"], intro: ["Gib deinen Zweck und fünf Leitwerte ein. Ein Vergleichsthema ist optional.", "Enter your purpose and five values. Choosing a comparison theme is optional."], sample: ["Zweck und Leitwerte von Northline Works übernehmen?", "Use the purpose and values from Northline Works?"] },
+  { id: "setup-foundations-step", title: ["Digitalisierungsstand", "Digital Foundations"], intro: ["Erfasse, womit ihr heute arbeitet. Lass offene Punkte auf „Noch nicht erfasst“.", "Record how you work today. Leave any unknown areas as Not assessed."], sample: ["Den Digitalisierungsstand der Beispielfirma übernehmen?", "Use the example company’s digitization baseline?"] },
   { id: "setup-process-step", title: ["Prozesse", "Processes"], intro: ["Lege Prozesse mit Bereich und Digitalisierungsstand an. Ihre Reihenfolge bildet eine Prozesskette.", "Add processes with a department and digitization status. The order you enter them creates a process flow."], sample: ["Die 24 Beispielprozesse aus sechs Bereichen übernehmen?", "Use the 24 example processes across six departments?"] },
   { id: "setup-people-step", title: ["Mitarbeitende", "People"], intro: ["Lege Personen mit Rolle und Bereich an. Geburtsdatum und Austrittstermin sind optional.", "Add employees with a role and department. Date of birth and planned departure are optional."], sample: ["Die zehn Beispielprofile übernehmen?", "Use the ten example employees?"] },
 ];
@@ -110,12 +111,12 @@ function renderSetupCopy() {
   const screen = setupScreens[setupStep];
   const editing = setupMode !== "onboarding";
   get("setup-caption").textContent = editing ? translate(["Unternehmensprofil", "Company profile"]) :
-    translate([`Einrichtung · Schritt ${setupStep + 1} von 4`, `Setup · Step ${setupStep + 1} of 4`]);
+    translate([`Einrichtung · Schritt ${setupStep + 1} von ${setupScreens.length}`, `Setup · Step ${setupStep + 1} of ${setupScreens.length}`]);
   get("setup-title").textContent = translate(setupMode === "value" ? ["Leitwert bearbeiten", "Edit value"] : screen.title);
   get("setup-intro").textContent = translate(screen.intro);
   get("skip-message").textContent = translate(screen.sample);
   get("submit-setup").textContent = translate(editing ? ["Änderungen speichern", "Save changes"] :
-    setupStep === 3 ? ["Einrichtung abschließen", "Finish setup"] : ["Weiter", "Continue"]);
+    setupStep === setupScreens.length - 1 ? ["Einrichtung abschließen", "Finish setup"] : ["Weiter", "Continue"]);
   get("setup-language").textContent = translate(["DE ⇄ EN", "EN ⇄ DE"]);
   get("setup-language").setAttribute("aria-label", translate(["Auf Englisch wechseln", "Switch to German"]));
   get("setup-progress").innerHTML = setupScreens.map(({ title }, index) =>
@@ -173,7 +174,7 @@ function showSetupStep(step, focus = true) {
   get("setup-error").textContent = "";
   renderSetupCopy();
   if (focus) {
-    get(setupScreens[step].id).querySelector("input:not(:disabled)")?.focus();
+    get(setupScreens[step].id).querySelector("input:not(:disabled), select:not(:disabled)")?.focus();
   }
 }
 
@@ -234,8 +235,12 @@ function initializeCulture() {
   get("use-sample-values").addEventListener("click", () => {
     if (setupStep === 0) setupDraft.name = sampleCompany;
     if (setupStep === 1) setupDraft.culture = { mode: "sample" };
-    if (setupStep === 2) setupDraft.processes = null;
-    if (setupStep === 3) setupDraft.people = null;
+    if (setupStep === 2) {
+      setupDraft.foundationLevels = { ...sampleFoundationLevels };
+      renderFoundationEditor(get("setup-foundations"), setupDraft.foundationLevels);
+    }
+    if (setupStep === 3) setupDraft.processes = null;
+    if (setupStep === 4) setupDraft.people = null;
     advanceSetup();
   });
   get("previous-setup").addEventListener("click", () => showSetupStep(setupStep - 1));
@@ -255,6 +260,7 @@ function setViewForSetup(mode) {
   get("culture-form").reset();
   if (mode === "onboarding") {
     setupDraft = {};
+    renderFoundationEditor(get("setup-foundations"), {});
     get("setup-processes").replaceChildren();
     get("setup-people").replaceChildren();
     insertSetupRow("process");
@@ -331,12 +337,13 @@ function saveSetupStep(event) {
     }
     setupDraft.culture = profile;
   }
-  if (setupStep === 2) {
+  if (setupStep === 2) setupDraft.foundationLevels = readFoundationEditor(get("setup-foundations"));
+  if (setupStep === 3) {
     const rows = readSetupRows("setup-processes", "process");
     if (!rows) return;
     setupDraft.processes = rows;
   }
-  if (setupStep === 3) {
+  if (setupStep === 4) {
     const rows = readSetupRows("setup-people", "person");
     if (!rows) return;
     setupDraft.people = rows;
@@ -345,12 +352,12 @@ function saveSetupStep(event) {
 }
 
 function advanceSetup() {
-  if (setupStep < 3) {
+  if (setupStep < setupScreens.length - 1) {
     showSetupStep(setupStep + 1);
     return;
   }
-  const { name, people, processes, culture } = setupDraft;
-  workspaceProfile = { name, people, processes };
+  const { name, people, processes, culture, foundationLevels } = setupDraft;
+  workspaceProfile = { name, people, processes, foundationLevels };
   writeLocal(workspaceStorageKey, JSON.stringify(workspaceProfile));
   saveCulture(culture);
 }
@@ -376,5 +383,7 @@ function renderCulture() {
       ${customTheme ? `<span class="small muted">${escapeText(customTheme)}</span>` : ""}
       <span class="text-link small">${translate(["Bearbeiten", "Edit"])}</span></button>
   `).join("");
+  const foundationEditor = get("setup-foundations");
+  renderFoundationEditor(foundationEditor, readFoundationEditor(foundationEditor));
   renderSetupCopy();
 }
