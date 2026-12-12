@@ -310,7 +310,7 @@ select, input[type="date"], input[type="text"] { width: 100%; min-height: 40px; 
 .status.info { color: #244d69; background: #e1edf7; }
 .meter[data-tone="info"] span { background: #487a9a; }
 .meter[data-tone="caution"] span { background: #a36828; }
-#dashboard-focus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.home-activity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .focus-panel h2 { font-size: 1.25rem; margin-bottom: 7px; overflow-wrap: anywhere; }
 .focus-panel ul, .internal-grid ul { list-style: none; padding: 0; margin: 0; }
 .focus-panel li, .internal-grid li { padding: 7px 0; }
@@ -343,7 +343,7 @@ select, input[type="date"], input[type="text"] { width: 100%; min-height: 40px; 
 .capability-grid { display: grid; gap: 9px; margin: 9px 0; }
 .capability-group { min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px 8px; }
 .capability-group legend { padding: 0 4px; font-weight: 650; }
-.capability-group label { display: grid; grid-template-columns: minmax(0, 1fr) 80px; gap: 8px; align-items: center; padding: 4px 0; font-size: .9rem; }
+.capability-group label { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 8px; align-items: center; padding: 4px 0; font-size: .9rem; }
 .capability-group select { min-height: 34px; padding-block: 3px; }
 .capability-group .status { font-size: .75rem; margin-left: 3px; }
 .plan-group + .plan-group { margin-top: 14px; }
@@ -354,7 +354,7 @@ select, input[type="date"], input[type="text"] { width: 100%; min-height: 40px; 
   .hiring-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
-  #dashboard-focus, .hiring-grid, .internal-grid { grid-template-columns: minmax(0, 1fr); }
+  .hiring-grid, .internal-grid { grid-template-columns: minmax(0, 1fr); }
   .flow-chain ol { flex-direction: column; }
   .flow-chain li { flex: auto; max-width: none; }
   .flow-chain li + li::before { content: "↓"; left: 12px; top: -8px; }
@@ -473,4 +473,40 @@ select, input[type="date"], input[type="text"] { width: 100%; min-height: 40px; 
   .guideline-home, .guideline-overview, .guideline-step { grid-template-columns: minmax(0, 1fr); }
   .guideline-next { border-left: 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
   .guideline-step a { margin-left: 22px; }
+}
+
+#start .guideline-home { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 17px; margin-bottom: 22px; border-color: #b8cbbb; background: #edf4eb; }
+#start .guideline-next { padding: 0; border: 0; }
+#start .guideline-next h2 { margin: 5px 0 6px; font-size: clamp(1.3rem, 3vw, 1.7rem); }
+#start .guideline-next .button { margin-top: 10px; }
+.guideline-home-progress { padding: 11px 13px; border-radius: 9px; background: var(--white); }
+.guideline-home-progress h2 { font-size: 1rem; }
+.home-section { margin-top: 18px; }
+.home-section > h2 { margin-bottom: 9px; font-size: 1.2rem; }
+#start #dashboard-metrics .metric { padding: 12px; gap: 4px; }
+#start #dashboard-metrics .metric-value { font-size: 1.65rem; }
+#start #dashboard-metrics .meter { display: none; }
+.home-activity-grid #team-activity-items { display: contents; }
+.home-activity-grid .card { height: 100%; padding: 12px; }
+.home-activity-grid h3, .home-more h3 { font-size: 1rem; overflow-wrap: anywhere; }
+.home-activity-grid .focus-panel li { padding-block: 5px; }
+.home-more { margin-top: 16px; padding: 12px 14px; }
+.home-more > summary { font-weight: 700; }
+.home-more > .section-heading, #dashboard-decisions { margin-top: 13px; }
+.home-more h2 { font-size: 1.2rem; }
+.value-purpose { padding: 10px 12px; border-radius: 8px; background: var(--soft); }
+.value-purpose h3 { font-size: 1rem; }
+.value-purpose p { margin-top: 4px; font-size: .9rem; }
+.capability-group label + label { border-top: 1px solid var(--line); }
+.capability-group label { padding-block: 6px; }
+.capability-example { display: block; margin-top: 3px; font-weight: 400; }
+.capability-coverage { margin-bottom: 4px; }
+@media (max-width: 780px) {
+  .home-activity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  #start .guideline-home, .home-activity-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 450px) {
+  .capability-group label { grid-template-columns: minmax(0, 1fr); }
 }

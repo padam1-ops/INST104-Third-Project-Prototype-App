@@ -95,6 +95,7 @@ function updateView(moveFocus = false) {
 
 function renderLanguage() {
   document.documentElement.lang = language;
+  get("employee-perspective").placeholder = translate(["Was klappt gut? Wobei brauchst du Unterstützung?", "What is going well? Where would support help?"]);
   get("progress-note").placeholder = translate(["Zum Beispiel Antwortentwürfe in einem Workshop getestet.", "For example, tested response drafts in a workshop."]);
   for (const { element, text } of staticTexts) element.textContent = translate(text);
   for (const { element, text } of staticLabels) element.setAttribute("aria-label", translate(text));

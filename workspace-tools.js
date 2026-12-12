@@ -216,13 +216,12 @@ function renderFoundations() {
   updateFoundationsSummary();
 }
 
-function assessmentChanges(record, changes, initial) {
+function assessmentChanges(record, changes) {
   const skillChanges = capabilityGroups.flatMap((group) => {
-    const previous = record.capabilities?.[group.key] ?? group.criteria.map((_, index) =>
-      Number.isFinite(record[group.key]) ? index * 25 < record[group.key] : null);
+    const previous = capabilityAnswers(record, group);
     return group.criteria.flatMap((label, index) => {
       const result = changes.capabilities[group.key][index];
-      return (initial && !result) || previous[index] === result ? [] : [{ group: group.key, label, result }];
+      return previous[index] === result ? [] : [{ group: group.key, label, result }];
     });
   });
   const valueChanges = matchingCompanyValues().flatMap((entry) => {
@@ -278,10 +277,10 @@ function saveSelfAssessment(changes, note) {
   const baseline = abilitySnapshot(record);
   const initial = !Number.isFinite(baseline.digital) && !Number.isFinite(baseline.ai);
   if (!history.length && !initial) history.push({ at: null, ...baseline });
-  const updates = assessmentChanges(record, changes, initial);
+  const updates = assessmentChanges(record, changes);
   const last = history.at(-1);
-  if (!last || note || updates.length || trackedAbilities.some(([key]) => last[key] !== current[key])) {
-    history.push({ at: new Date().toISOString(), ...current, note, changes: updates });
+  if (!last || note || (record.perspective ?? "") !== changes.perspective || updates.length || trackedAbilities.some(([key]) => last[key] !== current[key])) {
+    history.push({ at: new Date().toISOString(), ...current, note, perspective: changes.perspective, changes: updates });
   }
   saveEmployee({ ...changes, assessments: history });
 }
@@ -289,15 +288,16 @@ function displayMoment(value) {
   return new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
 function renderAssessmentDetails(snapshot) {
-  if (!snapshot.note && !snapshot.changes?.length) return "";
+  if (!snapshot.note && !snapshot.perspective && !snapshot.changes?.length) return "";
   return `<div class="assessment-detail">
+    ${snapshot.perspective ? `<p><strong>${translate(["Sicht der Person", "Employee perspective"])}</strong><span>${escapeText(snapshot.perspective)}</span></p>` : ""}
     ${snapshot.note ? `<p><strong>${translate(["Was wurde gemacht?", "What was done?"])}</strong><span>${escapeText(snapshot.note)}</span></p>` : ""}
     ${snapshot.changes?.length ? `<ul>${snapshot.changes.map(({ group, label, result }) => {
       const heading = trackedAbilities.find(([key]) => key === group)[1];
       const state = group === "culture"
         ? result ? ["Ausgewählt", "Selected"] : ["Abgewählt", "Deselected"]
-        : result ? ["Selbstständig", "Can do independently"] : ["Noch nicht selbstständig", "Not yet independent"];
-      return `<li><span class="status ${result ? "good" : "caution"}">${translate(state)}</span> <strong>${translate(heading)}</strong> · ${escapeText(cultureText(label))}</li>`;
+        : result === null ? ["Nicht eingeschätzt", "Not assessed"] : result ? ["Selbstständig", "Can do independently"] : ["Noch nicht selbstständig", "Not yet independent"];
+      return `<li><span class="status ${result === null ? "neutral" : result ? "good" : "caution"}">${translate(state)}</span> <strong>${translate(heading)}</strong> · ${escapeText(cultureText(label))}</li>`;
     }).join("")}</ul>` : ""}
   </div>`;
 }
@@ -328,20 +328,24 @@ function renderTeamActivity() {
     .map((plan) => ({ person, plan }))).sort((a, b) => Number(Boolean(b.plan.inProgress)) - Number(Boolean(a.plan.inProgress)) || a.plan.date.localeCompare(b.plan.date));
   const progress = people.flatMap((person) => {
     const history = person.assessments ?? [];
-    const last = history.at(-1);
-    const prior = history.at(-2);
-    if (!last?.at || !prior || last.at.slice(0, 10) < recently) return [];
-    const improvements = trackedAbilities.filter(([key]) => Number.isFinite(prior[key]) && last[key] > prior[key]);
-    return improvements.length ? [{ person, last, prior, improvements }] : [];
+    for (let index = history.length - 1; index > 0; index--) {
+      const last = history[index];
+      const prior = history[index - 1];
+      if (!last.at || last.at.slice(0, 10) < recently) break;
+      const improvements = trackedAbilities.filter(([key]) => Number.isFinite(prior[key]) && last[key] > prior[key]
+        && (!last.changes || last.changes.some((item) => item.group === key && item.result === true)));
+      if (improvements.length) return [{ person, last, prior, improvements }];
+    }
+    return [];
   }).sort((a, b) => b.last.at.localeCompare(a.last.at));
   const empty = `<p class="small muted">${translate(["Noch keine Einträge in diesem Zeitraum.", "No activity in this period yet."])}</p>`;
   const button = (person, panel) => `<button class="link-button" type="button" data-activity-person="${person.id}" data-activity-panel="${panel}">${escapeText(person.name)}</button>`;
   get("team-activity-items").innerHTML = `<article class="card"><h3>${translate(["Workshops im Team", "Team workshops"])}</h3>
     <p class="small muted">${translate(["Laufend, in den nächsten 14 Tagen geplant oder kürzlich abgeschlossen.", "In progress, scheduled within 14 days or recently completed."])}</p>
-    ${workshops.length ? `<ul>${workshops.slice(0, 6).map(({ person, plan }) => `<li>${button(person, "development")} · ${escapeText(cultureText(plan.topic))}
+    ${workshops.length ? `<ul>${workshops.slice(0, 3).map(({ person, plan }) => `<li>${button(person, "development")} · ${escapeText(cultureText(plan.topic))}
       <span class="small muted">${displayDate(plan.date)} · ${plan.completed ? translate(["Abgeschlossen", "Completed"]) : plan.inProgress ? translate(["Läuft", "In progress"]) : plan.date === today ? translate(["Heute geplant", "Scheduled today"]) : translate(["Geplant", "Scheduled"])}</span></li>`).join("")}</ul>` : empty}
     </article><article class="card"><h3>${translate(["Verbesserte Kompetenzen", "Recent skill gains"])}</h3>
     <p class="small muted">${translate(["Änderungen aus Selbsteinschätzungen der letzten 30 Tage.", "Changes from self-assessments in the last 30 days."])}</p>
-    ${progress.length ? `<ul>${progress.slice(0, 6).map(({ person, last, prior, improvements }) => `<li>${button(person, "progress")}
+    ${progress.length ? `<ul>${progress.slice(0, 3).map(({ person, last, prior, improvements }) => `<li>${button(person, "progress")}
       <span class="small muted">${improvements.map(([key, label]) => translate(label) + " +" + (last[key] - prior[key]) + " " + translate(["Pkt.", "pts"])).join(" · ")}</span></li>`).join("")}</ul>` : empty}</article>`;
 }

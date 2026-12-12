@@ -390,6 +390,7 @@ function openEmployee(employee, trigger = document.activeElement) {
   renderCapabilities(record);
   renderCompetenceHistory(record);
   get("progress-note").value = "";
+  get("employee-perspective").value = record.perspective ?? "";
   const matched = matchingCompanyValues();
   get("culture-checks").innerHTML = matched.map((entry) =>
     `<label><input type="checkbox" value="${escapeText(themeKey(entry))}" ${record.culture.includes(themeKey(entry)) ? "checked" : ""}> ${escapeText(cultureText(entry.title))}</label>`
@@ -453,7 +454,9 @@ function initializeOperations() {
     }
   });
   get("capability-checks").addEventListener("change", (event) => {
-    if (event.target.matches("[data-answer]")) event.target.dataset.answer = event.target.value;
+    if (!event.target.matches("[data-answer]")) return;
+    event.target.dataset.answer = event.target.value;
+    updateCapabilityCoverage(event.target.closest("fieldset"));
   });
   get("record-skills").addEventListener("click", () => setRecordPanel(false));
   get("record-development").addEventListener("click", () => setRecordPanel(true));
@@ -461,14 +464,15 @@ function initializeOperations() {
   get("skills-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const capabilities = Object.fromEntries(capabilityGroups.map((group) => [
-      group.key, group.criteria.map((_, index) => event.currentTarget.elements.namedItem(group.key + "-" + index).value === "yes"),
+      group.key, group.criteria.map((_, index) => readCapabilityChoice(event.currentTarget.elements.namedItem(group.key + "-" + index).value)),
     ]));
     const matched = new Set(matchingCompanyValues().map(themeKey));
     const previous = employeeRecord(activeEmployee).culture.filter((theme) => !matched.has(theme));
     saveSelfAssessment({
       capabilities,
-      digital: 25 * capabilities.digital.filter(Boolean).length,
-      ai: 25 * capabilities.ai.filter(Boolean).length,
+      digital: capabilityScore(capabilities.digital),
+      ai: capabilityScore(capabilities.ai),
+      perspective: get("employee-perspective").value.trim(),
       culture: [...previous, ...[...get("culture-checks").querySelectorAll("input:checked")].map((check) => check.value.startsWith("custom:") ? check.value : Number(check.value))],
     }, get("progress-note").value.trim());
     get("progress-note").value = "";
@@ -553,16 +557,26 @@ const processChains = [
 
 const capabilityGroups = [
   { key: "digital", label: ["Digitalkompetenz", "Digital skills"], criteria: [
-    ["Digitale Vorgänge finden und öffnen", "Find and open digital records"],
-    ["Dateien im richtigen Bereich ablegen", "File documents in the right place"],
-    ["Einen Vorgang selbstständig dokumentieren", "Document a case independently"],
-    ["Kolleg:innen im digitalen Ablauf unterstützen", "Support colleagues in the digital workflow"],
+    ["Finde ich selbstständig die aktuelle Version eines Auftrags?", "Can I find the current version of a job record on my own?"],
+    ["Lege ich Dateien so ab, dass das Team sie wiederfindet?", "Can I file documents so the team can find them again?"],
+    ["Kann ich einen Vorgang digital von Anfang bis Ende dokumentieren?", "Can I document a case digitally from start to finish?"],
+    ["Kann ich einer anderen Person den digitalen Ablauf erklären?", "Can I walk a colleague through the digital workflow?"],
+  ], examples: [
+    ["Zum Beispiel einen Reparaturauftrag im gemeinsamen Ordner öffnen.", "For example, open a repair order in the shared folder."],
+    ["Zum Beispiel ein Foto mit Auftragsnummer am richtigen Ort speichern.", "For example, save a photo with its job number in the right place."],
+    ["Zum Beispiel Anfrage, Arbeitsschritte und Ergebnis in einem Vorgang festhalten.", "For example, record the inquiry, steps and outcome in one case."],
+    ["Zum Beispiel eine Kollegin durch eine digitale Übergabe führen.", "For example, guide a colleague through a digital handover."],
   ] },
   { key: "ai", label: ["KI-Kompetenz", "AI skills"], criteria: [
-    ["Sensible Daten aus KI-Eingaben heraushalten", "Keep sensitive data out of AI inputs"],
-    ["KI-Antworten vor der Freigabe prüfen", "Review AI responses before approval"],
-    ["Geeignete Aufgaben und Testfälle definieren", "Define suitable tasks and test cases"],
-    ["Fehler systematisch erfassen und auswerten", "Log and analyze errors systematically"],
+    ["Erkenne und entferne ich sensible Daten vor einer KI-Eingabe?", "Can I spot and remove sensitive data before using an AI tool?"],
+    ["Kann ich einen KI-Entwurf zuverlässig prüfen, bevor ich ihn freigebe?", "Can I check an AI draft reliably before approving it?"],
+    ["Kann ich einen geeigneten Einsatzfall für KI auswählen und testen?", "Can I choose and test a suitable task for AI?"],
+    ["Kann ich wiederkehrende Fehler in KI-Ausgaben nachvollziehbar festhalten?", "Can I document recurring errors in AI outputs clearly?"],
+  ], examples: [
+    ["Zum Beispiel Namen und Kundennummern aus einem Text entfernen.", "For example, remove names and customer numbers from a draft."],
+    ["Zum Beispiel Preise und Termine mit dem Auftrag abgleichen.", "For example, verify prices and dates against the job record."],
+    ["Zum Beispiel ein Werkzeug mit typischen und ungewöhnlichen Prüffällen vergleichen.", "For example, compare an AI tool’s responses on common and unusual test cases."],
+    ["Zum Beispiel Erwartung, fehlerhafte Ausgabe und Korrektur notieren.", "For example, record the expected result, incorrect output, and correction."],
   ] },
 ];
 
@@ -612,10 +626,12 @@ function renderDashboardFocus(entries) {
   const work = entries.filter((entry) => entry.status === "progress");
   const empty = `<li class="small muted">${translate(["Noch keine Einträge.", "No entries yet."])}</li>`;
   get("dashboard-focus").innerHTML = `
-    <section class="card focus-panel"><h2>${translate(["In Bearbeitung", "In progress"])}</h2>
-      <ul>${work.map((entry) => `<li><a href="#prozesse" data-process-jump="${entry.key}">${escapeText(cultureText(entry.name))}</a><p class="small muted">${escapeText(teamLabels(entry.people ?? []))}</p></li>`).join("") || empty}</ul>
-    </section>
-    <section class="card focus-panel"><h2>${translate(["Digitalisierungsentscheidungen abgeschlossen", "Digitization decisions complete"])}</h2>
+    <section class="card focus-panel"><h3>${translate(["Laufende Prozesse", "Processes in progress"])}</h3>
+      <ul>${work.slice(0, 3).map((entry) => `<li><a href="#prozesse" data-process-jump="${entry.key}">${escapeText(cultureText(entry.name))}</a><p class="small muted">${escapeText(teamLabels(entry.people ?? []))}</p></li>`).join("") || empty}</ul>
+      ${work.length > 3 ? `<a class="text-link small" href="#prozesse">${translate(["Weitere Prozesse ansehen", "View more processes"])}</a>` : ""}
+    </section>`;
+  get("dashboard-decisions").innerHTML = `
+    <section class="focus-panel"><h3>${translate(["Digitalisierungsentscheidungen abgeschlossen", "Digitization decisions complete"])}</h3>
       <ul>${exceptions.map((entry) => `<li>${processBadge(entry)} <a href="#prozesse" data-process-jump="${entry.key}">${escapeText(cultureText(entry.name))}</a><p class="small muted">${escapeText(cultureText(entry.reason))}</p></li>`).join("") || empty}</ul>
     </section>`;
 }
@@ -701,12 +717,44 @@ function renderPeopleSummary() {
     }).join("")}</ul></section>`;
 }
 
+function capabilityAnswers(record, group) {
+  return record.capabilities?.[group.key] ?? group.criteria.map((_, index) =>
+    Number.isFinite(record[group.key]) ? index * 25 < record[group.key] : null);
+}
+
+function readCapabilityChoice(value) {
+  return value === "" ? null : value === "yes";
+}
+
+function capabilityScore(answers) {
+  const rated = answers.filter((answer) => answer !== null);
+  return rated.length ? mean(rated.map((answer) => answer ? 100 : 0)) : null;
+}
+
+function updateCapabilityCoverage(fieldset) {
+  const fields = [...fieldset.querySelectorAll("[data-answer]")];
+  const rated = fields.filter((field) => field.value !== "").length;
+  const independent = fields.filter((field) => field.value === "yes").length;
+  fieldset.querySelector(".capability-coverage").textContent = translate([
+    `${rated} von ${fields.length} beantwortet · ${independent} selbstständig`,
+    `${rated} of ${fields.length} answered · ${independent} independent`,
+  ]);
+}
+
 function renderCapabilities(record) {
   get("capability-checks").innerHTML = capabilityGroups.map((group) => {
-    const checked = record.capabilities?.[group.key] ?? group.criteria.map((_, index) => index * 25 < record[group.key]);
-    return `<fieldset class="capability-group"><legend>${translate(group.label)}</legend>${group.criteria.map((criterion, index) =>
-      `<label><span>${translate(criterion)}${index < 2 ? ` <span class="status neutral">${translate(["Grundvoraussetzung", "Essential"])}</span>` : ""}</span>
-        <select required name="${group.key}-${index}" aria-label="${translate(criterion)}" data-answer="${checked[index] ? "yes" : "no"}"><option value="yes" ${checked[index] ? "selected" : ""}>${translate(["Ja", "Yes"])}</option><option value="no" ${!checked[index] ? "selected" : ""}>${translate(["Nein", "No"])}</option></select></label>`
-    ).join("")}</fieldset>`;
+    const checked = capabilityAnswers(record, group);
+    return `<fieldset class="capability-group"><legend>${translate(group.label)}</legend>
+      <p class="small muted capability-coverage" role="status"></p>
+      ${group.criteria.map((criterion, index) => {
+        const selected = checked[index] === true ? "yes" : checked[index] === false ? "no" : "";
+        return `<label><span>${translate(criterion)}${index < 2 ? ` <span class="status neutral">${translate(["Grundvoraussetzung", "Essential"])}</span>` : ""}
+          <small class="muted capability-example">${translate(group.examples[index])}</small></span>
+          <select name="${group.key}-${index}" aria-label="${translate(criterion)}" data-answer="${selected}">
+            ${[["", ["Nicht eingeschätzt", "Not assessed"]], ["yes", ["Ja", "Yes"]], ["no", ["Nein", "No"]]].map(([value, title]) =>
+              `<option value="${value}" ${selected === value ? "selected" : ""}>${translate(title)}</option>`).join("")}
+          </select></label>`;
+      }).join("")}</fieldset>`;
   }).join("");
+  for (const group of get("capability-checks").querySelectorAll("fieldset")) updateCapabilityCoverage(group);
 }

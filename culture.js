@@ -12,7 +12,7 @@ const cultureStorageKey = "werkkompass-culture";
 const workspaceStorageKey = "teamcompass-workspace";
 const setupScreens = [
   { id: "setup-company-step", title: ["Unternehmensname", "Company name"], intro: ["Wie soll dein Arbeitsbereich heißen?", "What should your workspace be called?"], sample: ["Northline Works als Firmennamen übernehmen?", "Use Northline Works as your company name?"] },
-  { id: "setup-culture-step", title: ["Big Five for Life", "Big Five for Life"], intro: ["Gib deinen Zweck und fünf Leitwerte ein. Ein Vergleichsthema ist optional.", "Enter your purpose and five values. Choosing a comparison theme is optional."], sample: ["Zweck und Leitwerte von Northline Works übernehmen?", "Use the purpose and values from Northline Works?"] },
+  { id: "setup-culture-step", title: ["Big Five for Life", "Big Five for Life"], intro: ["Formuliert fünf Leitwerte, die beschreiben, wie ihr im Alltag zusammenarbeitet.", "Write five values that describe how you work together day to day."], sample: ["Zweck und Leitwerte von Northline Works übernehmen?", "Use the purpose and values from Northline Works?"] },
   { id: "setup-foundations-step", title: ["Digitalisierungsstand", "Digital Foundations"], intro: ["Erfasse, womit ihr heute arbeitet. Lass offene Punkte auf „Noch nicht erfasst“.", "Record how you work today. Leave any unknown areas as Not assessed."], sample: ["Den Digitalisierungsstand der Beispielfirma übernehmen?", "Use the example company’s digitization baseline?"] },
   { id: "setup-process-step", title: ["Prozesse", "Processes"], intro: ["Lege Prozesse mit Bereich und Digitalisierungsstand an. Ihre Reihenfolge bildet eine Prozesskette.", "Add processes with a department and digitization status. The order you enter them creates a process flow."], sample: ["Die 24 Beispielprozesse aus sechs Bereichen übernehmen?", "Use the 24 example processes across six departments?"] },
   { id: "setup-people-step", title: ["Mitarbeitende", "People"], intro: ["Lege Personen mit Rolle und Bereich an. Geburtsdatum und Austrittstermin sind optional.", "Add employees with a role and department. Date of birth and planned departure are optional."], sample: ["Die zehn Beispielprofile übernehmen?", "Use the ten example employees?"] },
@@ -71,7 +71,7 @@ function setupOptions(select, options) {
 }
 
 const rowLabels = {
-  value: ["Leitwert", "Value"], theme: ["Vergleichsthema", "Comparison theme"], custom: ["Eigenes Vergleichsthema", "Custom comparison theme"],
+  value: ["Leitwert", "Value"], theme: ["Vergleichsthema (optional)", "Comparison theme (optional)"], custom: ["Eigenes Vergleichsthema", "Custom comparison theme"],
   description: ["Bedeutung (optional)", "Meaning (optional)"], area: ["Bereich", "Department"], process: ["Prozessname", "Process name"],
   status: ["Stand", "Status"], reason: ["Begründung oder nächster Hinweis", "Reason or next note"], person: ["Name", "Name"],
   role: ["Rolle", "Role"], birth: ["Geburtsdatum (optional)", "Date of birth (optional)"], exit: ["Austritt (optional)", "Planned departure (optional)"],
@@ -166,6 +166,7 @@ function showSetupStep(step, focus = true) {
   get("skip-confirmation").hidden = true;
   get("culture-form").hidden = false;
   get("setup-purpose-label").hidden = setupMode === "value";
+  get("value-purpose").hidden = setupMode === "value";
   get("setup-purpose").disabled = setupMode === "value";
   for (const [index, row] of [...get("setup-values").children].entries()) {
     row.disabled = setupMode === "value" && index !== editedValue;

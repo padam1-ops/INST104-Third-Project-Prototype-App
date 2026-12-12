@@ -84,15 +84,14 @@ function updateGuidelineProgress(suffix, total, done) {
 function renderGuidelineSummary() {
   const next = guidelineSteps.find((step) => !completedGuidelineSteps.has(step.id));
   for (const suffix of ["home", "page"]) updateGuidelineProgress(suffix, guidelineSteps.length, completedGuidelineSteps.size);
-  get("guideline-next-title").textContent = next ? translate(next.title) : translate(["Alle Schritte erledigt", "All steps complete"]);
-  get("guideline-next-detail").textContent = next ? translate(next.detail) : translate(["Prüft die Ergebnisse beim nächsten Teamtermin erneut.", "Review the results again at your next team meeting."]);
-  const nextLink = get("guideline-next-link");
-  nextLink.hidden = !next;
-  if (next) {
-    nextLink.href = next.href;
-    nextLink.textContent = translate(next.action);
-  }
   const recommendation = guidelineRecommendation();
+  const nextLink = get("guideline-next-link");
+  get("guideline-next-title").textContent = next ? translate(next.title) : recommendation.title;
+  get("guideline-next-detail").textContent = next ? translate(next.detail) : recommendation.detail;
+  nextLink.href = next?.href ?? recommendation.href;
+  nextLink.textContent = translate(next?.action ?? recommendation.action);
+  if (!next && recommendation.process) nextLink.dataset.processJump = recommendation.process;
+  else delete nextLink.dataset.processJump;
   get("guideline-focus-title").textContent = recommendation.title;
   get("guideline-focus-detail").textContent = recommendation.detail;
   const focusLink = get("guideline-focus-link");
