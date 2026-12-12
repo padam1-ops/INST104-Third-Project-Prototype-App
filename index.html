@@ -11,6 +11,7 @@
   <script defer src="operations.js"></script>
   <script defer src="workspace-tools.js"></script>
   <script defer src="recruiting-tools.js"></script>
+  <script defer src="guideline.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -20,6 +21,7 @@
     <div class="workspace"><span id="workspace-initials" class="workspace-icon" aria-hidden="true">NW</span><span><strong data-company-name>Northline Works</strong><span data-en="Workspace">Arbeitsbereich</span></span></div>
     <nav aria-label="Hauptnavigation" data-en-label="Main navigation">
       <a href="#start" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span data-en="Home">Startseite</span></a>
+      <a href="#guideline"><span class="nav-icon" aria-hidden="true">☷</span><span data-en="Guideline">Leitfaden</span></a>
       <a href="#unternehmen"><span class="nav-icon" aria-hidden="true">▦</span><span data-en="Company">Unternehmen</span></a>
       <a href="#grundlagen" class="subnav"><span class="nav-icon" aria-hidden="true">↳</span><span data-en="Digital Foundations">Digitale Grundlagen</span></a>
       <a href="#prozesse" class="subnav"><span class="nav-icon" aria-hidden="true">↳</span><span data-en="Processes">Prozesse</span></a>
@@ -38,6 +40,15 @@
     <main id="main" class="shell" tabindex="-1">
       <section id="start" data-view aria-labelledby="home-title">
         <div class="page-intro"><div><h1 id="home-title" data-en="Home">Startseite</h1><p class="subtitle" id="home-company" data-company-name>Northline Works</p></div></div>
+        <section class="card guideline-home" aria-labelledby="guideline-home-title">
+          <div class="guideline-home-progress">
+            <div class="section-heading"><h2 id="guideline-home-title" data-en="Implementation progress">Fortschritt der Umsetzung</h2><strong class="guideline-percent" id="guideline-percent-home"></strong></div>
+            <progress id="guideline-meter-home" max="7" value="0" aria-label="Fortschritt der Umsetzung" data-en-label="Implementation progress"></progress>
+            <p class="small muted" id="guideline-count-home" role="status"></p>
+            <a class="text-link" href="#guideline" data-en="Open guideline">Zum Leitfaden</a>
+          </div>
+          <div class="guideline-next"><p class="eyebrow" data-en="Next step">Nächster Schritt</p><h3 id="guideline-next-title"></h3><p class="small muted" id="guideline-next-detail"></p><a id="guideline-next-link" class="text-link" href="#guideline"></a></div>
+        </section>
         <div id="dashboard-metrics" class="metrics-grid"></div>
         <section class="content-section" aria-labelledby="home-areas-title">
           <div class="section-heading"><h2 id="home-areas-title" data-en="Digitization by area">Digitalisierung nach Bereich</h2><a id="all-processes" class="text-link" href="#prozesse" data-en="All processes">Alle Prozesse</a></div>
@@ -47,6 +58,25 @@
         <section class="content-section" id="team-activity" aria-labelledby="activity-title">
           <h2 id="activity-title" data-en="Learning and progress">Lernen und Fortschritt</h2>
           <div id="team-activity-items" class="activity-grid"></div>
+        </section>
+      </section>
+
+      <section id="guideline" data-view hidden aria-labelledby="guideline-title">
+        <div class="page-intro"><div><h1 id="guideline-title" data-en="Guideline">Leitfaden</h1><p class="subtitle" data-en="Check off each step after your team has reviewed or completed it.">Hake jeden Schritt ab, sobald das Team ihn geprüft oder erledigt hat.</p></div></div>
+        <div class="guideline-overview">
+          <section class="card" aria-labelledby="guideline-progress-title">
+            <div class="section-heading"><h2 id="guideline-progress-title" data-en="Total progress">Gesamtfortschritt</h2><strong class="guideline-percent" id="guideline-percent-page"></strong></div>
+            <progress id="guideline-meter-page" max="7" value="0" aria-label="Gesamtfortschritt" data-en-label="Total progress"></progress>
+            <p class="small muted" id="guideline-count-page" role="status"></p>
+          </section>
+          <section class="card guideline-focus" aria-labelledby="guideline-focus-heading">
+            <h2 id="guideline-focus-heading" data-en="What to improve">Was ihr verbessern könnt</h2>
+            <h3 id="guideline-focus-title"></h3><p class="small muted" id="guideline-focus-detail"></p><a id="guideline-focus-link" class="text-link" href="#grundlagen"></a>
+          </section>
+        </div>
+        <section class="content-section" aria-labelledby="guideline-steps-title">
+          <h2 id="guideline-steps-title" data-en="Implementation checklist">Checkliste zur Umsetzung</h2>
+          <ol id="guideline-checklist" class="card guideline-checklist"></ol>
         </section>
       </section>
 

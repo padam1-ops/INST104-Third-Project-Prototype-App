@@ -211,6 +211,7 @@ function renderDashboard() {
     <article class="card metric"><h3>${translate(["Prozesse mit KI", "Processes using AI"])}</h3><strong class="metric-value">${aiCount}</strong><p class="small muted">${translate(["Pilot oder im Einsatz", "In pilot or active use"])}</p></article>`;
   renderDashboardFocus(entries);
   renderTeamActivity();
+  renderGuidelineSummary();
 }
 
 function renderProcessMap(announce = false) {

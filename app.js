@@ -104,6 +104,7 @@ function renderLanguage() {
   renderCompany();
   renderProfiles();
   renderOperations();
+  renderGuideline();
   updateView();
 }
 
@@ -112,6 +113,7 @@ initializeHiring();
 initializeOperations();
 initializeWorkspaceTools();
 initializeRecruitingTools();
+initializeGuideline();
 renderLanguage();
 if (!workspaceProfile) openCultureSetup();
 
