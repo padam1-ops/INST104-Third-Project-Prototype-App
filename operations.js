@@ -196,7 +196,7 @@ function renderDashboard() {
   ) + metric(
     ["Kultur-Fit im Team", "Team culture fit"], cultureScore,
     [`Selbsteinschätzung · ${matched.length}/5 zugeordnete Leitwerte`, `Self-assessment · ${matched.length}/5 mapped values`],
-    { href: "#organisation", label: ["Team ansehen", "View team"] },
+    { href: "#organisation", label: ["Organigramm ansehen", "View organization chart"] },
   );
 
   const processAreas = areas.filter((area) => entries.some((entry) => entry.area === area));

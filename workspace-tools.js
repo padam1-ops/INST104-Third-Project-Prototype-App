@@ -339,11 +339,17 @@ function renderTeamActivity() {
     return [];
   }).sort((a, b) => b.last.at.localeCompare(a.last.at));
   const empty = `<p class="small muted">${translate(["Noch keine Einträge in diesem Zeitraum.", "No activity in this period yet."])}</p>`;
-  const button = (person, panel) => `<button class="link-button" type="button" data-activity-person="${person.id}" data-activity-panel="${panel}">${escapeText(person.name)}</button>`;
+  const button = (person, panel) => {
+    const name = escapeText(person.name);
+    const action = panel === "development"
+      ? translate(["Entwicklung öffnen", "Open development plan"])
+      : translate(["Kompetenzverlauf öffnen", "Open competency history"]);
+    return `<button class="link-button" type="button" data-activity-person="${person.id}" data-activity-panel="${panel}" aria-label="${name} · ${action}">${name}</button>`;
+  };
   get("team-activity-items").innerHTML = `<article class="card"><h3>${translate(["Workshops im Team", "Team workshops"])}</h3>
     <p class="small muted">${translate(["Laufend, in den nächsten 14 Tagen geplant oder kürzlich abgeschlossen.", "In progress, scheduled within 14 days or recently completed."])}</p>
     ${workshops.length ? `<ul>${workshops.slice(0, 3).map(({ person, plan }) => `<li>${button(person, "development")} · ${escapeText(cultureText(plan.topic))}
-      <span class="small muted">${displayDate(plan.date)} · ${plan.completed ? translate(["Abgeschlossen", "Completed"]) : plan.inProgress ? translate(["Läuft", "In progress"]) : plan.date === today ? translate(["Heute geplant", "Scheduled today"]) : translate(["Geplant", "Scheduled"])}</span></li>`).join("")}</ul>` : empty}
+      <span class="small muted">${displayDate(plan.date)} <span class="status ${plan.completed ? "good" : plan.inProgress ? "info" : "neutral"}">${plan.completed ? translate(["Abgeschlossen", "Completed"]) : plan.inProgress ? translate(["Läuft", "In progress"]) : plan.date === today ? translate(["Heute geplant", "Scheduled today"]) : translate(["Geplant", "Scheduled"])}</span></span></li>`).join("")}</ul>` : empty}
     </article><article class="card"><h3>${translate(["Verbesserte Kompetenzen", "Recent skill gains"])}</h3>
     <p class="small muted">${translate(["Änderungen aus Selbsteinschätzungen der letzten 30 Tage.", "Changes from self-assessments in the last 30 days."])}</p>
     ${progress.length ? `<ul>${progress.slice(0, 3).map(({ person, last, prior, improvements }) => `<li>${button(person, "progress")}

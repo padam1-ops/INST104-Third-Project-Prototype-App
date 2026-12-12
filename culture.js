@@ -72,7 +72,7 @@ function setupOptions(select, options) {
 
 const rowLabels = {
   value: ["Leitwert", "Value"], theme: ["Vergleichsthema (optional)", "Comparison theme (optional)"], custom: ["Eigenes Vergleichsthema", "Custom comparison theme"],
-  description: ["Bedeutung (optional)", "Meaning (optional)"], area: ["Bereich", "Department"], process: ["Prozessname", "Process name"],
+  description: ["Im Alltag erkennbar an … (optional)", "What this looks like at work (optional)"], area: ["Bereich", "Department"], process: ["Prozessname", "Process name"],
   status: ["Stand", "Status"], reason: ["Begründung oder nächster Hinweis", "Reason or next note"], person: ["Name", "Name"],
   role: ["Rolle", "Role"], birth: ["Geburtsdatum (optional)", "Date of birth (optional)"], exit: ["Austritt (optional)", "Planned departure (optional)"],
 };

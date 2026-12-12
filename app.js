@@ -69,11 +69,17 @@ function renderCompany() {
   `).join("");
 }
 
+const sectionRoutes = new Map([
+  ["values-title", "unternehmen"],
+  ["process-ideas-title", "prozesse"],
+]);
+
 function updateView(moveFocus = false) {
   const route = window.location.hash.slice(1);
   const peopleRoutes = { mitarbeitende: "overview", personalakten: "directory", organisation: "org" };
   const peopleView = peopleRoutes[route];
-  const activeId = peopleView ? "mitarbeitende" : views.some((view) => view.id === route) ? route : "start";
+  const sectionView = sectionRoutes.get(route);
+  const activeId = sectionView ?? (peopleView ? "mitarbeitende" : views.some((view) => view.id === route) ? route : "start");
   if (peopleView) teamMode(peopleView);
   for (const view of views) view.hidden = view.id !== activeId;
   for (const link of navLinks) {
@@ -87,8 +93,11 @@ function updateView(moveFocus = false) {
     }
   }
   if (moveFocus) {
-    document.querySelector("#main").focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    if (sectionView) get(route).focus();
+    else {
+      document.querySelector("#main").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   }
   if (activeId === "prozesse") revealRequestedProcess();
 }
@@ -116,6 +125,7 @@ initializeWorkspaceTools();
 initializeRecruitingTools();
 initializeGuideline();
 renderLanguage();
+if (sectionRoutes.has(location.hash.slice(1))) updateView(true);
 if (!workspaceProfile) openCultureSetup();
 
 function switchLanguage() {

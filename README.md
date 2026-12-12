@@ -34,7 +34,7 @@ Austritte bis ein Jahr im Voraus sind als dringend markiert, bis zwei Jahre als 
 
 | Prinzip | Wo es in der Oberfläche sichtbar ist |
 | --- | --- |
-| Information Scent und Mapping (Woche 7, *Information Behavior*; Norman) | **Team ansehen** führt zum Organigramm. Bereichskarten führen zu genau diesem Prozessbereich. Die Schritte einer Prozesskette öffnen die verknüpften Details. |
+| Information Scent und Mapping (Woche 7, *Information Behavior*; Norman) | **Organigramm ansehen** nennt das Ziel direkt. Verweise im Leitfaden öffnen die Leitwerte oder Prozessideen am passenden Abschnitt. Bereichskarten führen zu genau diesem Prozessbereich. Die Schritte einer Prozesskette öffnen die verknüpften Details. |
 | Signifier und Affordance (Norman, Kap. 2 und 4; Wochen 1–3) | Zeilen und Prozessschritte haben sichtbare Öffnungszeichen. Der jeweilige Status erscheint als Text und Farbe. |
 | Constraint und bewusste Friction (Norman, Kap. 4–5; Cox et al.; Woche 12) | Ein Thema kann nur einmal zugeordnet werden. Jeder Einrichtungsschritt bietet eine eigene Beispiel-Auswahl. Workshops brauchen Person, Thema und Termin. Eine kurze Bestätigung trennt „Überspringen“ und „Mit Beispieldaten fortfahren“. |
 | Feedback und Flow (Wochen 1 und 6) | Speichern bestätigt die Änderung und aktualisiert Kennzahlen. Fehlt eine Grundvoraussetzung, steht der Hinweis direkt am Profil. |
